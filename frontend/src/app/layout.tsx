@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Instrument_Sans, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 
-const instrumentSans = Instrument_Sans({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["500", "600", "700"],
@@ -42,7 +42,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${instrumentSans.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} min-h-screen flex flex-col antialiased selection:bg-[oklch(0.74_0.16_165_/_0.28)] selection:text-white`}
+        className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} min-h-screen flex flex-col antialiased selection:bg-[oklch(0.74_0.16_165_/_0.28)] selection:text-white`}
       >
         <Navbar />
         <main className="flex-1">{children}</main>
