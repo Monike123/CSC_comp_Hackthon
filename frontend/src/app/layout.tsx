@@ -1,26 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["500", "600", "700"],
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["500", "700"],
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -41,9 +22,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body
-        className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} min-h-screen flex flex-col antialiased selection:bg-[oklch(0.74_0.16_165_/_0.28)] selection:text-white`}
-      >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen flex flex-col antialiased selection:bg-[oklch(0.74_0.16_165_/_0.28)] selection:text-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)] py-6 px-4 sm:px-6 lg:px-8 mt-auto">

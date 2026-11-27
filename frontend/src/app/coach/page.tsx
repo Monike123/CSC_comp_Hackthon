@@ -37,6 +37,10 @@ function CoachPageInner() {
   const [phase, setPhase] = useState<string | null>(null);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(false);
   const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
+  const [framesAnalyzed, setFramesAnalyzed] = useState<number>(0);
+  const [lastLatencyMs, setLastLatencyMs] = useState<number | null>(null);
+  const [detectedPose, setDetectedPose] = useState<boolean>(false);
+  const [inferenceError, setInferenceError] = useState<string | null>(null);
 
   const inFlightRef = useRef<boolean>(false);
   const repStateRef = useRef<any>(null);
@@ -119,6 +123,10 @@ function CoachPageInner() {
     setRecentRepScores([]);
     repStateRef.current = null;
     setPhase(null);
+    setFramesAnalyzed(0);
+    setLastLatencyMs(null);
+    setDetectedPose(false);
+    setInferenceError(null);
     lastSpokenRef.current = "";
     setIsStreaming(true);
   };
@@ -139,6 +147,7 @@ function CoachPageInner() {
       inFlightRef.current = true;
 
       try {
+        const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
         const result: any = await analyzeFrame({
           image: base64Image,
           exercise_type: selectedExercise,
@@ -146,8 +155,13 @@ function CoachPageInner() {
           plan_task_id: taskId || undefined,
           rep_counter_state: repStateRef.current,
         });
+        const dt = Math.round((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0);
 
         setBackendOnline(true);
+        setInferenceError(null);
+        setFramesAnalyzed((c) => c + 1);
+        setLastLatencyMs(dt);
+        setDetectedPose(Boolean(result.detected));
         setKeypoints(result.keypoints || []);
         setImageShape(result.image_shape || [480, 640]);
         setCurrentScore(result.score ?? 0);
@@ -162,8 +176,10 @@ function CoachPageInner() {
         if (result.rep_completed && result.rep_score !== null && result.rep_score !== undefined) {
           setRecentRepScores((prev) => [...prev, result.rep_score]);
         }
-      } catch (err) {
+      } catch (err: any) {
         console.warn("Inference error:", err);
+        const status = err?.response?.status;
+        setInferenceError(status ? `HTTP ${status}` : err?.message || "Connection error");
         setBackendOnline(false);
       } finally {
         inFlightRef.current = false;
@@ -223,6 +239,39 @@ function CoachPageInner() {
               exerciseType={selectedExercise}
               mirrored={cameraFacing === "user"}
             />
+          </div>
+
+          {/* Live AI / ML Pipeline Telemetry Indicator */}
+          <div className="surface-card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+                  inferenceError
+                    ? "bg-[var(--accent-crimson)]"
+                    : !isStreaming
+                    ? "bg-slate-500"
+                    : detectedPose
+                    ? "bg-[var(--accent-primary)] animate-pulse"
+                    : "bg-[var(--accent-amber)] animate-pulse"
+                }`}
+              />
+              <span className="font-medium text-[var(--text-primary)] truncate">
+                {inferenceError
+                  ? `AI inference error (${inferenceError}) — backend restarting or busy`
+                  : !isStreaming
+                  ? "Camera preview only — press Start Session below to start AI pose analysis"
+                  : detectedPose
+                  ? `AI tracking active (${keypoints.filter((k) => k.visible).length}/17 joints visible)`
+                  : framesAnalyzed === 0
+                  ? "Sending first frame to YOLOv8n-pose..."
+                  : "AI scanning — no full body detected yet (step back ~2m)"}
+              </span>
+            </div>
+            <div className="font-telemetry text-[11px] text-[var(--text-muted)] shrink-0">
+              {isStreaming && lastLatencyMs !== null
+                ? `Frame #${framesAnalyzed} | ${lastLatencyMs} ms`
+                : "YOLOv8n-pose"}
+            </div>
           </div>
 
           <SessionControls
