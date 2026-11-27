@@ -60,6 +60,35 @@ export function clearStoredSession(): void {
   localStorage.removeItem("rehab_demo_name");
 }
 
+export interface CoachPreferences {
+  voiceEnabled: boolean;
+  cameraFacing: "user" | "environment";
+}
+
+const STORAGE_PREFS_KEY = "rehabcoach_prefs_v1";
+
+export function getCoachPreferences(): CoachPreferences {
+  if (typeof window === "undefined") {
+    return { voiceEnabled: false, cameraFacing: "user" };
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_PREFS_KEY);
+    if (!raw) return { voiceEnabled: false, cameraFacing: "user" };
+    const parsed = JSON.parse(raw);
+    return {
+      voiceEnabled: Boolean(parsed.voiceEnabled),
+      cameraFacing: parsed.cameraFacing === "environment" ? "environment" : "user",
+    };
+  } catch {
+    return { voiceEnabled: false, cameraFacing: "user" };
+  }
+}
+
+export function saveCoachPreferences(prefs: CoachPreferences): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+}
+
 export async function getActiveIdentity(): Promise<ActiveIdentity> {
   const stored = getStoredPatient();
   if (stored?.id) {

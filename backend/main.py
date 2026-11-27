@@ -64,6 +64,14 @@ class OnboardingRequest(BaseModel):
     baseline_pain: int = Field(2, ge=0, le=10)
 
 
+class SettingsUpdateRequest(BaseModel):
+    full_name: Optional[str] = None
+    condition_focus: Optional[str] = None
+    affected_side: Optional[str] = None
+    post_op_precaution: Optional[str] = None
+    baseline_pain: Optional[int] = Field(None, ge=0, le=10)
+
+
 class AnalyzeRequest(BaseModel):
     image: str
     exercise_type: str = "squat"
@@ -165,6 +173,19 @@ def auth_profile_route(user_id: str):
     if not p:
         raise HTTPException(status_code=404, detail="Patient profile not found")
     return {"patient": p}
+
+
+@app.patch("/api/v1/auth/profile/{user_id}")
+def auth_update_profile_route(user_id: str, req: SettingsUpdateRequest):
+    patient = supabase_client.update_patient_settings(
+        user_id=user_id,
+        full_name=req.full_name,
+        condition_focus=req.condition_focus,
+        affected_side=req.affected_side,
+        post_op_precaution=req.post_op_precaution,
+        baseline_pain=req.baseline_pain,
+    )
+    return {"patient": patient}
 
 
 @app.post("/api/v1/sessions")

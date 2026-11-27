@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { Camera, AlertCircle, RefreshCw, MonitorPlay } from "lucide-react";
+import { getCoachPreferences } from "@/lib/supabase";
 
 interface WebcamProps {
   onFrame: (base64Image: string) => void;
@@ -29,11 +30,12 @@ export const Webcam: React.FC<WebcamProps> = ({ onFrame, isStreaming, onVideoRea
     setError(null);
     setDemoMode(false);
     try {
+      const preferredFacing = getCoachPreferences().cameraFacing;
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 640 },
           height: { ideal: 480 },
-          facingMode: "user",
+          facingMode: { ideal: preferredFacing },
         },
         audio: false,
       });

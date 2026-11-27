@@ -91,6 +91,20 @@ export async function saveOnboarding(payload: {
   return res.data;
 }
 
+export async function updateProfileSettings(
+  userId: string,
+  payload: {
+    full_name?: string;
+    condition_focus?: string;
+    affected_side?: string;
+    post_op_precaution?: string;
+    baseline_pain?: number;
+  }
+): Promise<{ patient: PatientProfile }> {
+  const res = await apiClient.patch(`/api/v1/auth/profile/${userId}`, payload);
+  return res.data;
+}
+
 export async function analyzeFrame(payload: AnalyzePayload): Promise<AnalyzeResult> {
   const response = await apiClient.post<AnalyzeResult>("/api/v1/analyze", payload, { timeout: 10000 });
   return response.data;

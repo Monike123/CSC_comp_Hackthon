@@ -186,6 +186,14 @@ def test_auth_age_consent_onboarding_and_analytics():
     assert onboard.status_code == 200
     assert onboard.json()["patient"]["onboarding_completed"] is True
 
+    settings_res = client.patch(
+        f"/api/v1/auth/profile/{uid}",
+        json={"full_name": "Updated Patient", "baseline_pain": 4},
+    )
+    assert settings_res.status_code == 200
+    assert settings_res.json()["patient"]["full_name"] == "Updated Patient"
+    assert settings_res.json()["patient"]["baseline_pain"] == 4
+
     analytics = client.get(f"/api/v1/analytics?user_id={uid}")
     assert analytics.status_code == 200
     a_data = analytics.json()

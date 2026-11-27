@@ -9,7 +9,7 @@ import { ExerciseSelector } from "@/components/ExerciseSelector";
 import { SessionControls } from "@/components/SessionControls";
 import { EXERCISES } from "@/lib/exercises";
 import { analyzeFrame } from "@/lib/api";
-import { getActiveIdentity } from "@/lib/supabase";
+import { getActiveIdentity, getCoachPreferences } from "@/lib/supabase";
 import { AlertCircle, Wifi, WifiOff } from "lucide-react";
 
 const BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -52,6 +52,10 @@ function CoachPageInner() {
   useEffect(() => {
     setTaskId(taskIdParam);
   }, [taskIdParam]);
+
+  useEffect(() => {
+    setVoiceEnabled(getCoachPreferences().voiceEnabled);
+  }, []);
 
   useEffect(() => {
     if (!voiceEnabled || !isStreaming || !feedback) return;

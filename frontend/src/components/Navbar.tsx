@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, History, LayoutDashboard, ClipboardList, User, LogOut } from "lucide-react";
+import { Activity, History, LayoutDashboard, ClipboardList, Settings, User, LogOut } from "lucide-react";
 import { clearStoredSession, getActiveIdentity, ActiveIdentity } from "@/lib/supabase";
 
 export const Navbar: React.FC = () => {
@@ -26,6 +26,7 @@ export const Navbar: React.FC = () => {
     { href: "/plans", label: "Session plan", icon: ClipboardList },
     { href: "/coach", label: "Live coach", icon: Activity },
     { href: "/progress", label: "History", icon: History },
+    { href: "/settings", label: "Settings", icon: Settings },
   ];
 
   return (
@@ -65,7 +66,7 @@ export const Navbar: React.FC = () => {
           {identity && identity.userId !== "anonymous-user" ? (
             <div className="flex items-center gap-2">
               <Link
-                href="/onboarding"
+                href="/settings"
                 className="hidden md:inline-flex items-center gap-2 px-3 min-h-[44px] rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] hover:text-white"
               >
                 <span className="w-2 h-2 rounded-full bg-[var(--accent-primary)]" />

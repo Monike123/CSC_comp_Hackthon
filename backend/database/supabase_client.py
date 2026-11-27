@@ -225,6 +225,43 @@ def update_patient_onboarding(
     return updated
 
 
+def update_patient_settings(
+    user_id: str,
+    full_name: Optional[str] = None,
+    condition_focus: Optional[str] = None,
+    affected_side: Optional[str] = None,
+    post_op_precaution: Optional[str] = None,
+    baseline_pain: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Update patient clinical/profile preferences without duplicating rehab plans."""
+    updates: Dict[str, Any] = {}
+    if full_name is not None and full_name.strip():
+        updates["full_name"] = full_name.strip()
+    if condition_focus is not None:
+        updates["condition_focus"] = condition_focus
+    if affected_side is not None:
+        updates["affected_side"] = affected_side
+    if post_op_precaution is not None:
+        updates["post_op_precaution"] = post_op_precaution
+    if baseline_pain is not None:
+        updates["baseline_pain"] = max(0, min(10, int(baseline_pain)))
+
+    updated: Dict[str, Any] = {"id": user_id, **updates}
+    if _supabase_client and updates:
+        try:
+            res = _tbl("rehab_patients").update(updates).eq("id", user_id).execute()
+            if res.data:
+                updated = _sanitize_patient(res.data[0])
+        except Exception as e:
+            logger.warning("Supabase settings update failed (%s)", e)
+
+    if user_id in _MEM_PATIENTS and updates:
+        _MEM_PATIENTS[user_id].update(updates)
+        updated = _sanitize_patient(_MEM_PATIENTS[user_id])
+
+    return updated
+
+
 def create_session(
     exercise_name: str,
     user_id: Optional[str] = None,
