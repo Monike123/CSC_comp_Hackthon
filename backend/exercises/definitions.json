@@ -1,0 +1,100 @@
+{
+  "squat": {
+    "name": "Bodyweight Squat",
+    "primary_angle": "knee",
+    "secondary_angle": "hip",
+    "target_joints": {
+      "knee": { "points": ["hip", "knee", "ankle"], "target_rom": [90, 100], "min_rom": 70, "max_rom": 120 },
+      "hip": { "points": ["shoulder", "hip", "knee"], "target_rom": [80, 110], "min_rom": 60, "max_rom": 130 }
+    },
+    "keypoints_required": [11, 12, 13, 14, 15, 16],
+    "rep_thresholds": {
+      "start_angle": 160.0,
+      "peak_inflection": 105.0,
+      "end_angle": 155.0
+    },
+    "feedback_cues": {
+      "shallow": "Bend knees deeper — aim for 90 degrees.",
+      "too_deep": "Knees bending past 110 degrees — protect your joints.",
+      "torso_lean": "Chest up — keep your torso more upright."
+    }
+  },
+  "bicep_curl": {
+    "name": "Bicep Curl",
+    "primary_angle": "elbow",
+    "secondary_angle": null,
+    "target_joints": {
+      "elbow": { "points": ["shoulder", "elbow", "wrist"], "target_rom": [40, 60], "min_rom": 30, "max_rom": 75 }
+    },
+    "keypoints_required": [5, 6, 7, 8, 9, 10],
+    "rep_thresholds": {
+      "start_angle": 150.0,
+      "peak_inflection": 60.0,
+      "end_angle": 140.0
+    },
+    "feedback_cues": {
+      "incomplete_curl": "Squeeze bicep at the top — bring wrist closer to shoulder.",
+      "incomplete_extension": "Lower arm fully to complete extension before next rep.",
+      "elbow_drift": "Keep your upper arm pinned to your side."
+    }
+  },
+  "shoulder_press": {
+    "name": "Overhead Shoulder Press",
+    "primary_angle": "shoulder_elevation",
+    "secondary_angle": "elbow",
+    "target_joints": {
+      "shoulder_elevation": { "points": ["hip", "shoulder", "elbow"], "target_rom": [160, 180], "min_rom": 140, "max_rom": 180 },
+      "elbow": { "points": ["shoulder", "elbow", "wrist"], "target_rom": [160, 180], "min_rom": 140, "max_rom": 180 }
+    },
+    "keypoints_required": [5, 6, 7, 8, 9, 10, 11, 12],
+    "rep_thresholds": {
+      "start_angle": 90.0,
+      "peak_inflection": 160.0,
+      "end_angle": 100.0
+    },
+    "feedback_cues": {
+      "incomplete_overhead": "Press all the way up — lock out arms smoothly.",
+      "low_descent": "Bring elbows down to shoulder level between reps.",
+      "asymmetry": "Push both arms up evenly."
+    }
+  },
+  "lateral_raise": {
+    "name": "Lateral Arm Raise",
+    "primary_angle": "arm_abduction",
+    "secondary_angle": null,
+    "target_joints": {
+      "arm_abduction": { "points": ["hip", "shoulder", "elbow"], "target_rom": [80, 95], "min_rom": 65, "max_rom": 110 }
+    },
+    "keypoints_required": [5, 6, 7, 8, 11, 12],
+    "rep_thresholds": {
+      "start_angle": 25.0,
+      "peak_inflection": 80.0,
+      "end_angle": 35.0
+    },
+    "feedback_cues": {
+      "too_low": "Raise arms up to parallel with shoulders.",
+      "too_high": "Arms raised above shoulder level — lower slightly.",
+      "jerking": "Control the descent — don't swing your arms."
+    }
+  },
+  "lunge": {
+    "name": "Forward Lunge",
+    "primary_angle": "front_knee",
+    "secondary_angle": "back_knee",
+    "target_joints": {
+      "front_knee": { "points": ["hip", "knee", "ankle"], "target_rom": [85, 95], "min_rom": 70, "max_rom": 115 },
+      "back_knee": { "points": ["hip", "knee", "ankle"], "target_rom": [85, 105], "min_rom": 70, "max_rom": 120 }
+    },
+    "keypoints_required": [11, 12, 13, 14, 15, 16],
+    "rep_thresholds": {
+      "start_angle": 160.0,
+      "peak_inflection": 95.0,
+      "end_angle": 150.0
+    },
+    "feedback_cues": {
+      "shallow_lunge": "Step deeper — front thigh parallel to floor.",
+      "knee_past_toes": "Keep front knee stacked above ankle, not past toes.",
+      "torso_wobble": "Brace core to keep upper body steady."
+    }
+  }
+}

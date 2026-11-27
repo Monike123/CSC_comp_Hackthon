@@ -1,0 +1,1368 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!-- Vision-Based Physio Rehab Coach — Enhanced Master Plan -->
+<title>Rehab Coach Master Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+/* Layout: tab-based single-page plan document */
+:root {
+  --bg: #080d1a;
+  --bg2: #0f1629;
+  --surface: #161e30;
+  --surface2: #1c2640;
+  --border: #1e2d4a;
+  --fg: #c8d4ee;
+  --fg2: #7a8aaa;
+  --accent: #00cfff;
+  --accent2: #7c5aff;
+  --green: #10c47a;
+  --yellow: #f5a623;
+  --red: #ef4040;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --sans: 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f0f4ff; --bg2: #e8eeff; --surface: #fff; --surface2: #f4f7ff;
+  --border: #d0d8f0; --fg: #1a2340; --fg2: #5a6a8a;
+  --accent: #0066cc; --accent2: #6040e0; color-scheme: light;
+}}
+:root[data-theme="light"] {
+  --bg: #f0f4ff; --bg2: #e8eeff; --surface: #fff; --surface2: #f4f7ff;
+  --border: #d0d8f0; --fg: #1a2340; --fg2: #5a6a8a;
+  --accent: #0066cc; --accent2: #6040e0; color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--fg); font-size: 14px; line-height: 1.6; }
+
+/* Nav */
+.topbar { position: sticky; top: env(safe-area-inset-top,0); z-index: 50; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1100px; margin: 0 auto; padding: 0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px)); display: flex; align-items: center; gap: 12px; }
+.logo { font-weight: 700; font-size: 15px; color: var(--accent); padding: 12px 0; white-space: nowrap; }
+.logo span { color: var(--fg2); font-weight: 400; font-size: 12px; margin-left: 8px; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; padding: 8px 0; flex: 1; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; color: var(--fg2); border: none; background: transparent; transition: all .15s; }
+.tab:hover { color: var(--fg); background: var(--surface); }
+.tab.active { color: var(--accent); background: var(--surface2); }
+
+/* Layout */
+.content { max-width: 1100px; margin: 0 auto; padding: 24px max(16px,env(safe-area-inset-left,0px)); }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* Typography */
+h1 { font-size: 22px; font-weight: 700; color: var(--fg); margin-bottom: 4px; }
+h2 { font-size: 16px; font-weight: 700; color: var(--fg); margin: 24px 0 10px; }
+h3 { font-size: 13px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin: 16px 0 8px; }
+h4 { font-size: 13px; font-weight: 600; color: var(--fg); margin: 12px 0 6px; }
+p { color: var(--fg2); margin-bottom: 8px; font-size: 13px; }
+
+/* Cards */
+.phase-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px; overflow: hidden; }
+.phase-header { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--surface2); cursor: pointer; }
+.phase-num { background: var(--accent); color: #000; font-weight: 700; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-family: var(--mono); white-space: nowrap; }
+.phase-num.hack { background: var(--yellow); }
+.phase-num.done { background: var(--green); }
+.phase-title { font-weight: 600; font-size: 14px; flex: 1; }
+.phase-time { font-size: 11px; color: var(--fg2); font-family: var(--mono); }
+.phase-body { padding: 16px; }
+.phase-body.collapsed { display: none; }
+
+/* Sub-phases */
+.subphase { margin-bottom: 14px; }
+.subphase-title { font-size: 12px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+/* Tasks */
+.task-list { list-style: none; }
+.task-list li { padding: 4px 0 4px 20px; position: relative; color: var(--fg2); font-size: 12.5px; border-bottom: 1px solid var(--border); }
+.task-list li:last-child { border-bottom: none; }
+.task-list li::before { content: '□'; position: absolute; left: 0; color: var(--border); font-size: 12px; }
+.task-list li.crit::before { content: '◆'; color: var(--red); }
+.task-list li code { font-family: var(--mono); font-size: 11px; background: var(--bg); padding: 1px 4px; border-radius: 3px; color: var(--accent); }
+
+/* Code block */
+pre { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 14px; overflow-x: auto; margin: 10px 0; }
+pre code { font-family: var(--mono); font-size: 11.5px; color: #a8d8ea; line-height: 1.7; }
+.cmd { color: var(--green); }
+.comment { color: var(--fg2); }
+.str { color: var(--yellow); }
+.kw { color: var(--accent2); }
+
+/* Grid */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+@media (max-width: 700px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+/* Info boxes */
+.box { border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 12.5px; }
+.box.info { background: rgba(0,207,255,.07); border: 1px solid rgba(0,207,255,.2); }
+.box.warn { background: rgba(245,166,35,.07); border: 1px solid rgba(245,166,35,.2); }
+.box.crit { background: rgba(239,64,64,.07); border: 1px solid rgba(239,64,64,.2); }
+.box.ok { background: rgba(16,196,122,.07); border: 1px solid rgba(16,196,122,.2); }
+.box-title { font-weight: 700; margin-bottom: 4px; color: var(--fg); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+
+/* Badge */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+.badge.blue { background: rgba(0,207,255,.15); color: var(--accent); }
+.badge.purple { background: rgba(124,90,255,.15); color: var(--accent2); }
+.badge.green { background: rgba(16,196,122,.15); color: var(--green); }
+.badge.yellow { background: rgba(245,166,35,.15); color: var(--yellow); }
+.badge.red { background: rgba(239,64,64,.15); color: var(--red); }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 10px 0; }
+th { text-align: left; padding: 8px 10px; background: var(--surface2); color: var(--fg2); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--fg2); vertical-align: top; }
+tr:hover td { background: var(--surface2); }
+
+/* Diagram container */
+.diagram { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 12px 0; overflow-x: auto; }
+.mermaid { font-size: 12px; }
+
+/* File tree */
+.tree { font-family: var(--mono); font-size: 11.5px; line-height: 1.8; color: var(--fg2); }
+.tree .dir { color: var(--accent); }
+.tree .file { color: var(--fg); }
+.tree .note { color: var(--fg2); font-style: italic; }
+
+/* Deadline banner */
+.deadline { background: linear-gradient(90deg,rgba(239,64,64,.15),rgba(245,166,35,.15)); border: 1px solid rgba(239,64,64,.3); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.deadline .clock { font-size: 28px; }
+.deadline-text { flex: 1; }
+.deadline-text strong { color: var(--red); font-size: 15px; }
+.deadline-text p { color: var(--fg2); font-size: 12px; margin: 0; }
+
+/* Timeline bar */
+.timeline { display: flex; gap: 0; margin: 16px 0; border-radius: 8px; overflow: hidden; height: 36px; }
+.tl-seg { display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; padding: 0 8px; white-space: nowrap; }
+
+/* Gate checklist */
+.gate-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0; }
+@media (max-width: 600px) { .gate-list { grid-template-columns: 1fr; } }
+.gate { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; }
+.gate .g-id { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 11px; min-width: 24px; }
+
+/* Scroll fix */
+.overflow-x { overflow-x: auto; }
+</style>
+
+<!-- NAV -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">RehabCoach.AI <span>Vision-Based Physiotherapy</span></div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('hack')">🏃 Hackathon MVP</button>
+      <button class="tab" onclick="showTab('plan')">📋 Full Plan</button>
+      <button class="tab" onclick="showTab('arch')">🏗 Architecture</button>
+      <button class="tab" onclick="showTab('tech')">🛠 Tech Stack</button>
+      <button class="tab" onclick="showTab('research')">📄 Research Paper</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════ TAB 1: HACKATHON MVP ═══════════ -->
+<div id="tab-hack" class="panel active">
+  <div class="deadline">
+    <div class="clock">⏰</div>
+    <div class="deadline-text">
+      <strong>DEADLINE: 5:00 PM IST TODAY</strong>
+      <p>~5 hours remaining · Deploy MVP on Vercel · YOLOv8-pose + FastAPI + Next.js + Supabase</p>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <div class="tl-seg" style="background:#1c3a5e;flex:1">H1 Setup<br>30m</div>
+    <div class="tl-seg" style="background:#1a3d6b;flex:2">H2 Backend YOLO<br>75m</div>
+    <div class="tl-seg" style="background:#1e3650;flex:2">H3 Frontend<br>75m</div>
+    <div class="tl-seg" style="background:#2a2550;flex:1.5">H4 DB+Integration<br>45m</div>
+    <div class="tl-seg" style="background:#2a1f40;flex:1">H5 Deploy<br>30m</div>
+    <div class="tl-seg" style="background:#1a3025;flex:1">H6 Polish<br>25m</div>
+  </div>
+
+  <!-- H1 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H1</span>
+      <span class="phase-title">Environment Setup & Scaffolding</span>
+      <span class="phase-time">30 min · 12:00–12:30</span>
+    </div>
+    <div class="phase-body">
+      <div class="subphase">
+        <div class="subphase-title">H1.1 Repo & Structure</div>
+        <ul class="task-list">
+          <li>Create mono-repo: <code>mkdir rehab-coach && cd rehab-coach && git init</code></li>
+          <li>Scaffold folders: <code>mkdir -p frontend backend docs tasks</code></li>
+          <li>Create <code>CLAUDE.md</code>, <code>tasks/todo.md</code>, <code>README.md</code></li>
+          <li>Create <code>.gitignore</code> (node_modules, __pycache__, .env, *.pt model weights)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H1.2 Frontend Scaffold</div>
+        <ul class="task-list">
+          <li><code>cd frontend && npx create-next-app@14 . --typescript --tailwind --app --src-dir</code></li>
+          <li>Install deps: <code>npm install @supabase/supabase-js axios</code></li>
+          <li>Create <code>.env.local</code>: <code>NEXT_PUBLIC_API_URL</code>, <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code></li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H1.3 Backend Scaffold</div>
+        <ul class="task-list">
+          <li><code>cd backend && python3 -m venv venv && source venv/bin/activate</code></li>
+          <li><code>pip install fastapi uvicorn ultralytics opencv-python-headless numpy supabase python-dotenv pydantic</code></li>
+          <li>Create <code>.env</code>: <code>SUPABASE_URL</code>, <code>SUPABASE_KEY</code>, <code>ENV=production</code></li>
+          <li>Create <code>requirements.txt</code> from pip freeze</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H1.4 Supabase Init</div>
+        <ul class="task-list">
+          <li class="crit">Create Supabase project at supabase.com → get URL + anon key + service key</li>
+          <li>Run SQL schema (see Tech Stack tab) in Supabase SQL editor</li>
+          <li>Seed exercises table with 5 MVP exercises</li>
+          <li>Test connection: <code>python -c "from supabase import create_client; ..."</code></li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">H1 Exit Gate</div>Both servers start. Supabase reachable. Env vars injected.</div>
+    </div>
+  </div>
+
+  <!-- H2 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H2</span>
+      <span class="phase-title">Backend: YOLOv8-pose + Scoring Engine</span>
+      <span class="phase-time">75 min · 12:30–13:45</span>
+    </div>
+    <div class="phase-body">
+      <div class="subphase">
+        <div class="subphase-title">H2.1 YOLO Pose Module <code>backend/models/yolo_pose.py</code></div>
+        <ul class="task-list">
+          <li>Download model: <code>from ultralytics import YOLO; model = YOLO('yolov8n-pose.pt')</code> (auto-downloads ~6MB)</li>
+          <li>Write <code>extract_keypoints(frame_b64: str) → dict</code>: decode base64 → cv2 img → model.predict → return 17 keypoints with x,y,conf</li>
+          <li>COCO keypoint map: 0=nose, 5=L_shoulder, 6=R_shoulder, 7=L_elbow, 8=R_elbow, 9=L_wrist, 10=R_wrist, 11=L_hip, 12=R_hip, 13=L_knee, 14=R_knee, 15=L_ankle, 16=R_ankle</li>
+          <li>Add visibility filter: keypoint returned only if conf &gt; 0.5</li>
+          <li>Add mirror flip detection for front-facing camera</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H2.2 Angle Calculator <code>backend/models/angle_calculator.py</code></div>
+        <ul class="task-list">
+          <li><code>calc_angle(a, b, c) → float</code> using vectors (numpy arccos of dot product)</li>
+          <li>Per-exercise angle extractors: squat→knee_angle(hip,knee,ankle), shoulder_abduction→shoulder_angle(elbow,shoulder,hip), bicep_curl→elbow_angle(shoulder,elbow,wrist), knee_raise→hip_angle(shoulder,hip,knee), lateral_bend→trunk_angle(shoulder,hip,vertical)</li>
+          <li>Return dict: <code>{angle_name: float, ...}</code></li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H2.3 Scoring Engine <code>backend/models/scorer.py</code></div>
+        <ul class="task-list">
+          <li>Load <code>exercises/definitions.json</code>: per-exercise target_min, target_max, weight per angle</li>
+          <li><code>score_rep(angles, exercise_id) → float 0-100</code>: for each angle, penalize deviation from [min,max] at 2pts/degree, weighted sum</li>
+          <li>Rep counter: track angle time-series, detect valley→peak→valley crossing thresholds</li>
+          <li>Return <code>{score, rep_count, angles, quality_flags}</code></li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H2.4 Feedback Generator <code>backend/models/feedback.py</code></div>
+        <ul class="task-list">
+          <li>Map score ranges → feedback: 90-100="Excellent form!", 70-90="Good, slight adjustment needed", 50-70="Check [angle_name], [specific instruction]", &lt;50="Stop: [corrective cue]"</li>
+          <li>Per-angle specific messages from definitions.json</li>
+          <li>Return single most important feedback string (worst angle first)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H2.5 FastAPI Routes <code>backend/main.py</code></div>
+        <ul class="task-list">
+          <li>CORS middleware: allow frontend origin</li>
+          <li><code>POST /api/v1/analyze</code> body: <code>{frame: str, exercise_id: str, session_id: str}</code> → returns <code>{keypoints, angles, score, feedback, rep_count, overlay}</code></li>
+          <li><code>POST /api/v1/sessions</code> → create session in Supabase, return session_id</li>
+          <li><code>GET /api/v1/sessions/{id}</code> → session + all exercise records</li>
+          <li><code>GET /api/v1/exercises</code> → list of exercises from Supabase</li>
+          <li><code>GET /health</code> → 200 OK (for Railway health check)</li>
+          <li>Add rate limiting: max 10 req/sec on /analyze (FastAPI middleware)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H2.6 Supabase DB Layer <code>backend/database/supabase_client.py</code></div>
+        <ul class="task-list">
+          <li>Singleton Supabase client using service role key (backend only)</li>
+          <li><code>insert_exercise_record(session_id, exercise_name, rep, score, feedback, keypoints, angles)</code></li>
+          <li><code>create_session(user_id)</code>, <code>get_session(id)</code>, <code>update_session_end(id)</code></li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">H2 Exit Gate</div><code>curl -X POST /api/v1/analyze</code> with test image returns valid JSON with keypoints + score. All 5 exercises score correctly.</div>
+    </div>
+  </div>
+
+  <!-- H3 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H3</span>
+      <span class="phase-title">Frontend: Next.js + Webcam + Canvas</span>
+      <span class="phase-time">75 min · 13:45–15:00</span>
+    </div>
+    <div class="phase-body">
+      <div class="subphase">
+        <div class="subphase-title">H3.1 Webcam Component <code>src/components/Webcam.tsx</code></div>
+        <ul class="task-list">
+          <li>Use <code>navigator.mediaDevices.getUserMedia({video: {facingMode:'user'}})</code></li>
+          <li>Render video element (hidden) + canvas overlay</li>
+          <li>Capture frames: <code>setInterval(captureFrame, 200)</code> (5fps to backend)</li>
+          <li><code>captureFrame()</code>: draw video→canvas→toDataURL('image/jpeg', 0.7)→send to API</li>
+          <li>Handle camera permission denied gracefully with instructions</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H3.2 Skeleton Overlay <code>src/components/SkeletonOverlay.tsx</code></div>
+        <ul class="task-list">
+          <li>Canvas absolute-positioned over video feed</li>
+          <li>Draw 17 keypoints as circles (color by confidence: green/yellow/red)</li>
+          <li>Draw skeleton connections (COCO pose pairs: 15 edges)</li>
+          <li>Draw angle arcs for the active exercise's key joints</li>
+          <li>Color skeleton by score: green ≥80, yellow 60-79, red &lt;60</li>
+          <li>Use <code>requestAnimationFrame</code> for smooth rendering</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H3.3 Feedback Panel <code>src/components/FeedbackPanel.tsx</code></div>
+        <ul class="task-list">
+          <li>Score ring (SVG): 0-100 animated arc, color gradient</li>
+          <li>Rep counter: large number display with animation on increment</li>
+          <li>Feedback text: latest message with slide-in animation</li>
+          <li>Score history: last 10 reps as mini bar chart (canvas)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H3.4 Pages</div>
+        <ul class="task-list">
+          <li><code>app/page.tsx</code>: Landing — hero, 5 exercise cards, Start button → /coach</li>
+          <li><code>app/coach/page.tsx</code>: Main coach screen — exercise selector, webcam, skeleton overlay, feedback panel, session controls (Start/Pause/End)</li>
+          <li><code>app/progress/page.tsx</code>: Session history — table of sessions from Supabase, avg score per exercise, rep counts</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H3.5 API Client <code>src/lib/api.ts</code></div>
+        <ul class="task-list">
+          <li><code>analyzeFrame(frame, exerciseId, sessionId)</code> → POST to backend /analyze</li>
+          <li><code>createSession()</code>, <code>getSession(id)</code></li>
+          <li>Use <code>axios</code> with timeout 2000ms, retry once on failure</li>
+          <li>Store session_id in sessionStorage during active session</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">H3 Exit Gate</div>Webcam visible, skeleton draws on camera feed, exercise selector works, feedback updates live.</div>
+    </div>
+  </div>
+
+  <!-- H4 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H4</span>
+      <span class="phase-title">Integration + Database Wiring</span>
+      <span class="phase-time">45 min · 15:00–15:45</span>
+    </div>
+    <div class="phase-body">
+      <div class="subphase">
+        <div class="subphase-title">H4.1 End-to-End Flow</div>
+        <ul class="task-list">
+          <li class="crit">Start session → POST /sessions → store session_id → begin frame capture loop</li>
+          <li>Each analyzed frame → if score changes or rep detected → save to Supabase via backend</li>
+          <li>End session → PATCH session end time → redirect to /progress</li>
+          <li>Test full flow: start session → do 5 reps → end → verify records in Supabase dashboard</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H4.2 Progress Dashboard</div>
+        <ul class="task-list">
+          <li>Fetch sessions from Supabase client-side (anon key, public read policy)</li>
+          <li>Display: session cards with date, exercise, avg score, reps</li>
+          <li>Mini trend chart: last 5 sessions avg score per exercise (canvas bars)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H4.3 Error States</div>
+        <ul class="task-list">
+          <li>No camera → guide card with instructions</li>
+          <li>Backend unreachable → show "Offline" badge, disable session</li>
+          <li>No person detected by YOLO → "Please step back and ensure full body visible"</li>
+          <li>Low confidence keypoints → show "Adjust lighting" message</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">H4 Exit Gate</div>Full session recorded in DB. Progress page shows past sessions. Error states handled.</div>
+    </div>
+  </div>
+
+  <!-- H5 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H5</span>
+      <span class="phase-title">Deployment: Vercel + Railway</span>
+      <span class="phase-time">30 min · 15:45–16:15</span>
+    </div>
+    <div class="phase-body">
+      <div class="subphase">
+        <div class="subphase-title">H5.1 Backend → Railway</div>
+        <ul class="task-list">
+          <li>Create <code>backend/Dockerfile</code>: FROM python:3.11-slim, COPY requirements.txt, RUN pip install, COPY ., CMD uvicorn main:app --host 0.0.0.0 --port $PORT</li>
+          <li>Push to GitHub (backend/ subdirectory)</li>
+          <li>railway.app → New Project → Deploy from GitHub → select backend/ folder</li>
+          <li>Add env vars: SUPABASE_URL, SUPABASE_KEY in Railway dashboard</li>
+          <li>Note the Railway URL: <code>https://rehab-coach-backend.up.railway.app</code></li>
+          <li>Alternative if Railway slow: use <code>render.com</code> free tier with Dockerfile</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H5.2 Frontend → Vercel</div>
+        <ul class="task-list">
+          <li>Push full repo to GitHub</li>
+          <li>vercel.com → New Project → import GitHub repo → set Root Directory to <code>frontend/</code></li>
+          <li>Add env vars: <code>NEXT_PUBLIC_API_URL=https://[railway-url]</code>, Supabase keys</li>
+          <li><code>vercel deploy --prod</code> or auto-deploy via GitHub push</li>
+          <li>Note Vercel URL for demo: <code>https://rehab-coach.vercel.app</code></li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">H5.3 CORS + Security</div>
+        <ul class="task-list">
+          <li>Update FastAPI CORS: <code>allow_origins=["https://rehab-coach.vercel.app"]</code></li>
+          <li>Supabase RLS: enable on exercise_records, sessions (anon can read own session by session_id)</li>
+          <li>No API keys in frontend code</li>
+          <li>Backend: validate all inputs, max frame size 1MB</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">H5 Exit Gate</div>Vercel URL loads. Backend health endpoint returns 200. Full flow works from public URL.</div>
+    </div>
+  </div>
+
+  <!-- H6 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num hack">H6</span>
+      <span class="phase-title">Polish + Demo Prep</span>
+      <span class="phase-time">25 min · 16:15–16:40</span>
+    </div>
+    <div class="phase-body">
+      <ul class="task-list">
+        <li>Mobile responsive check on iPhone/Android (coach screen must work)</li>
+        <li>Add loading spinner during YOLO inference</li>
+        <li>Demo flow: guided intro → squat demo → show score + feedback</li>
+        <li>Record 1-min demo video as backup if live demo fails</li>
+        <li>Update README with live URL, stack, what it does</li>
+        <li>Buffer: test on 2 different machines, different lighting conditions</li>
+      </ul>
+      <div class="box info"><div class="box-title">Buffer: 16:40–17:00</div>Bug fixes only. If still broken: show demo video + explain architecture.</div>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <div class="box-title">⚠ Critical Risk Items</div>
+    <ul class="task-list" style="margin:0;padding:0">
+      <li class="crit" style="padding-left:24px">Railway cold start: 30-60sec first request delay → pre-warm by opening /health in browser before demo</li>
+      <li class="crit" style="padding-left:24px">YOLO model download at first run: 6MB, happens automatically, needs internet on Railway</li>
+      <li class="crit" style="padding-left:24px">Browser webcam: HTTPS required for getUserMedia → Vercel provides this automatically</li>
+      <li class="crit" style="padding-left:24px">No person detected: add fallback demo mode with recorded video + pre-computed keypoints</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════ TAB 2: FULL PLAN ═══════════ -->
+<div id="tab-plan" class="panel">
+  <h1>Enhanced Master Plan</h1>
+  <p>12 Phases (P0–P11) · 48 weeks · Vision-Based Physio Rehab Coach · Enhanced with YOLO + Vercel + Supabase + Research Paper</p>
+
+  <div class="box info">
+    <div class="box-title">Enhancement Summary vs Original Plan</div>
+    Pose estimator: <strong>YOLOv8n-pose</strong> replaces MediaPipe (better occlusion, CLI-trainable, GPU-ready) ·
+    DB: <strong>Supabase</strong> (Postgres, free tier, CLI) · Deploy: <strong>Vercel + Railway</strong> ·
+    Added: Hackathon MVP phase H0 · Research paper structure integrated into P10 · CLAUDE.md spec added to P0
+  </div>
+
+  <!-- Gate summary -->
+  <h3>Master Gate Checklist</h3>
+  <div class="gate-list">
+    <div class="gate"><span class="g-id">G0</span>Env, governance, CLAUDE.md ready</div>
+    <div class="gate"><span class="g-id">G1</span>Scope frozen, novelty confirmed</div>
+    <div class="gate"><span class="g-id">G2</span>Ethics approved, protocol frozen</div>
+    <div class="gate"><span class="g-id">G3</span>Baselines reproduced on YOLO pipeline</div>
+    <div class="gate"><span class="g-id">G4</span>Dataset complete, test set frozen</div>
+    <div class="gate"><span class="g-id">G5</span>Noise model + YOLO estimator decision</div>
+    <div class="gate"><span class="g-id">G6</span>Unified model validated (val set only)</div>
+    <div class="gate"><span class="g-id">G7</span>Uncertainty + fairness audit complete</div>
+    <div class="gate"><span class="g-id">G8</span>Prototype meets latency/privacy/safety</div>
+    <div class="gate"><span class="g-id">G9</span>Pre-registered evaluation + pilot done</div>
+    <div class="gate"><span class="g-id">G10</span>Paper submitted + data/code released</div>
+    <div class="gate"><span class="g-id">G11</span>Project formally closed</div>
+  </div>
+
+  <!-- P0 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P0</span>
+      <span class="phase-title">Foundations & Governance</span>
+      <span class="phase-time">W1–2</span>
+    </div>
+    <div class="phase-body collapsed">
+      <div class="subphase">
+        <div class="subphase-title">P0.1 CLAUDE.md Setup (NEW)</div>
+        <ul class="task-list">
+          <li>Write <code>CLAUDE.md</code> at repo root with: project goal, tech stack, file structure, key decisions, run commands, DB schema summary, API contracts</li>
+          <li>Write <code>tasks/todo.md</code>: phase checklist mirroring this plan</li>
+          <li>Write <code>docs/PROGRESS.md</code>: updated each phase with what was built</li>
+          <li>Write <code>docs/ENHANCEMENTS.md</code>: improvements discovered during development</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P0.2 Team & Infrastructure</div>
+        <ul class="task-list">
+          <li>Assign: ML lead, frontend lead, clinical advisor, ethics lead</li>
+          <li>Git repo (GitHub): branch protection, issue tracker mapped to phase IDs</li>
+          <li>Python env: pin to 3.11, lockfile via pip-tools</li>
+          <li>Experiment tracking: Weights & Biases or MLflow</li>
+          <li>GPU: confirm access (Colab Pro / RunPod / local)</li>
+          <li>Supabase project: create, schema applied, service key secured</li>
+          <li>Vercel project: linked to GitHub, frontend auto-deploy on push</li>
+          <li>Railway: backend service created with Dockerfile</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P0.3 Research Hygiene</div>
+        <ul class="task-list">
+          <li>Zotero or Mendeley reference manager, existing papers imported</li>
+          <li>OSF pre-registration template selected</li>
+          <li>Lab notebook: Notion or markdown in /docs/lab-notes/</li>
+          <li>Naming standards: snake_case files, ISO dates, semantic git commits</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">G0</div>New team member reproduces hello-world YOLO inference from repo in &lt;1 day.</div>
+    </div>
+  </div>
+
+  <!-- P1 -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P1</span>
+      <span class="phase-title">Scope Lock & Literature Consolidation</span>
+      <span class="phase-time">W2–4</span>
+    </div>
+    <div class="phase-body collapsed">
+      <div class="subphase">
+        <div class="subphase-title">P1.1 Scope Decisions</div>
+        <ul class="task-list">
+          <li class="crit">Exercise set: 8 exercises (Squat, Shoulder Abduction, Bicep Curl, Knee Raise, Lateral Bend, Hip Extension, Lunge, Ankle Dorsiflexion)</li>
+          <li class="crit">Pose estimator: YOLOv8n-pose (primary) vs YOLOv8m-pose (accuracy comparison) vs MediaPipe (legacy comparison baseline)</li>
+          <li>Population: healthy adults phase 1 → impaired movement phase 2</li>
+          <li>Platform: web first (Next.js on Vercel), native mobile later</li>
+          <li>Reference measurement: Kinovea + clinical goniometer for validation subset</li>
+          <li>DB: Supabase Postgres with RLS; keypoints stored as JSONB</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P1.2 Literature Consolidation (Gap G1–G8)</div>
+        <ul class="task-list">
+          <li>Extend search: Google Scholar, PubMed, IEEE Xplore, arXiv (see Research Paper tab for queries)</li>
+          <li>PRISMA flow: screen, include/exclude, extract per-paper table</li>
+          <li>Extract: dataset, model, input modality, metric, population, subgroup reporting</li>
+          <li>Identify YOLO-pose papers in rehab context (likely few — this IS the gap)</li>
+          <li>Update gap list G1–G8: confirm no paper closed them since original review</li>
+          <li>Store: <code>docs/literature/evidence_table.csv</code> with all extracted fields</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P1.3 Hypotheses</div>
+        <ul class="task-list">
+          <li><strong>H1</strong>: YOLOv8n-pose achieves &lt;8° MAE on joint angles vs goniometer for 6/8 exercises</li>
+          <li><strong>H2</strong>: Exercise quality model on YOLO keypoints agrees with physiotherapists (ICC &gt; 0.75)</li>
+          <li><strong>H3</strong>: Real-time feedback (5fps, &lt;300ms latency) achieves non-inferior form quality vs no feedback</li>
+          <li><strong>H4</strong>: Performance gap across skin-tone/age subgroups &lt;10% after mitigation</li>
+          <li>Analysis plan: primary outcome ICC, Bland-Altman, mixed-effects ANOVA; Bonferroni correction for multiple exercises</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">G1</div>Supervisor/clinical advisor signs off scope. No paper closes G1–G8.</div>
+    </div>
+  </div>
+
+  <!-- P2 through P11 condensed -->
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P2</span>
+      <span class="phase-title">Ethics, Protocol & Recruitment</span>
+      <span class="phase-time">W3–8</span>
+    </div>
+    <div class="phase-body collapsed">
+      <div class="grid2">
+        <div>
+          <h4>P2.1 Ethics & Legal</h4>
+          <ul class="task-list">
+            <li>Submit IRB/ethics protocol</li>
+            <li>Informed consent: video, demographic, data sharing (separate)</li>
+            <li>GDPR/DPDP compliance: pseudonymization, retention schedule</li>
+            <li>Safety plan: stopping rules, adverse event reporting</li>
+            <li>Written non-medical-device statement</li>
+          </ul>
+        </div>
+        <div>
+          <h4>P2.2 Collection Protocol</h4>
+          <ul class="task-list">
+            <li>Exercise scripts: correct + 3 incorrect variants per exercise</li>
+            <li>Setup: front cam, 2m distance, 3 lighting conditions (bright/dim/backlit)</li>
+            <li>Devices: iPhone 13+, Android mid-range, webcam (browser)</li>
+            <li>Metadata schema: age, skin tone (ITA scale), BMI category, clothing type, impairment</li>
+            <li>Supabase table: participant_metadata (pseudonymized)</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <h4>P2.3 Annotation Design</h4>
+          <ul class="task-list">
+            <li>Clinician rubric: 5-point scale per form aspect per exercise</li>
+            <li>2 independent raters, blinded, adjudication at &lt;ICC 0.70</li>
+            <li>Tool: custom annotation UI or Label Studio</li>
+          </ul>
+        </div>
+        <div>
+          <h4>P2.4 Recruitment</h4>
+          <ul class="task-list">
+            <li>Min n=15 per subgroup (skin tone × 4, age band × 3, impaired × 1)</li>
+            <li>Partner clinic(s) secured in writing</li>
+            <li>Community outreach for underrepresented groups</li>
+          </ul>
+        </div>
+      </div>
+      <div class="box ok"><div class="box-title">G2</div>Ethics approved. Protocol frozen. Supabase schema for data collection live.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P3</span>
+      <span class="phase-title">Baseline Reproduction on Public Benchmarks</span>
+      <span class="phase-time">W4–8 (parallel P2)</span>
+    </div>
+    <div class="phase-body collapsed">
+      <div class="subphase">
+        <div class="subphase-title">P3.1 Public Datasets</div>
+        <ul class="task-list">
+          <li>UI-PRMD: 10 exercises, 10 subjects, depth+RGB+skeleton</li>
+          <li>KIMORE: 5 exercises, 78 subjects, Kinect skeleton</li>
+          <li>IRDS (InfraRed Depth Skeleton): supplement</li>
+          <li>Convert all to YOLO-pose keypoint format (COCO 17-point) using skeleton converters</li>
+          <li>Store processed data: <code>data/benchmarks/{ui_prmd, kimore, irds}/</code></li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P3.2 YOLO Baseline (Enhancement vs Original Plan)</div>
+        <ul class="task-list">
+          <li>Run YOLOv8n-pose on UI-PRMD RGB frames → extract 17 keypoints</li>
+          <li>Compare YOLO keypoints vs ground-truth skeleton: MAE, RMSE per joint</li>
+          <li>Heuristic angle threshold baseline (no ML, rule-based)</li>
+          <li>ST-GCN regression baseline trained on YOLO keypoints</li>
+          <li>Re-implement 2 published methods, verify within tolerance</li>
+          <li>Cross-validation by subject (leave-one-out)</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P3.3 Evaluation Harness</div>
+        <ul class="task-list">
+          <li>Single script: <code>python evaluate.py --model [name] --dataset [name]</code></li>
+          <li>Outputs: MAE, RMSE, Spearman, AUROC, calibration, per-subgroup table</li>
+          <li>Results logged to W&B + CSV, seed fixed</li>
+          <li>Leakage audit: subject-level splits enforced</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">G3</div>YOLO baselines on UI-PRMD reported. Harness frozen, used unchanged for all phases.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P4</span>
+      <span class="phase-title">Data Collection & Annotation</span>
+      <span class="phase-time">W8–20</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P4.1 Pilot: 3-5 volunteers, test recording protocol, fix issues, freeze protocol version</li>
+        <li>P4.2 Main collection: recruit per strata, record all exercises + variants, weekly quality audit</li>
+        <li>P4.3 Annotation: 2 clinicians per video, ICC threshold, adjudication, version lock</li>
+        <li>P4.4 Dataset engineering: pseudonymize, Supabase storage for keypoints+labels (JSONB), create participant-level splits (train/val/test/held-out-device/held-out-exercise), freeze test set hash, write datasheet</li>
+        <li class="crit">Test set: FROZEN before any model tuning. Hash recorded in <code>docs/data/test_set_hash.txt</code></li>
+        <li>Upload to Supabase storage bucket: raw videos (gated) + extracted keypoints (open)</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G4</div>n targets met per stratum. ICC acceptable. Test set frozen in Supabase.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P5</span>
+      <span class="phase-title">Pose Pipeline Validation & Noise Characterization</span>
+      <span class="phase-time">W10–16</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P5.1 Run YOLOv8n-pose, YOLOv8m-pose, MediaPipe on all videos; store keypoints + confidence</li>
+        <li>P5.2 Validity: joint angle MAE vs goniometer reference, ICC, Bland-Altman, broken down by exercise/joint/angle range/device/lighting/clothing</li>
+        <li>P5.3 Failure analysis: catalogue occlusion, keypoint swaps, foot loss, loose clothing; plausibility checks (bone length variance, angle limits, temporal jumps)</li>
+        <li>P5.4 Fit empirical noise model for data augmentation (per-joint Gaussian with heteroskedastic variance)</li>
+        <li class="crit">P5.5 Estimator decision: compare YOLO vs MediaPipe on accuracy + subgroup behavior + latency + on-device feasibility</li>
+        <li>Expected finding: YOLOv8n-pose better on occlusion + GPU, MediaPipe better on mobile CPU</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G5</div>Noise model validated on held-out recordings. Estimator selected with documented rationale.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P6</span>
+      <span class="phase-title">Model Development</span>
+      <span class="phase-time">W14–26</span>
+    </div>
+    <div class="phase-body collapsed">
+      <div class="subphase">
+        <div class="subphase-title">P6.1–6.3 Architecture & Training</div>
+        <ul class="task-list">
+          <li>Feature engineering: root-centering, torso scaling, angle/velocity/segment-length features</li>
+          <li>Architectures: (a) Per-exercise ST-GCN on YOLO keypoints, (b) Unified ST-GCN with exercise embedding, (c) Contrastive pretraining variant, (d) Transformer-over-joints</li>
+          <li>Pretrain on public benchmark skeletons → fine-tune on own YOLO keypoints</li>
+          <li>Noise-aware augmentation from P5 noise model</li>
+          <li>YOLO-specific: augment with keypoint dropout (simulate occlusion), confidence weighting</li>
+          <li>Loss: smooth L1 for regression, ordinal cross-entropy for quality classification</li>
+        </ul>
+      </div>
+      <div class="subphase">
+        <div class="subphase-title">P6.4 Gap Closure Experiment (G1 → Close)</div>
+        <ul class="task-list">
+          <li class="crit">Paired experiment: clean depth skeleton vs YOLO phone keypoints vs YOLO + noise mitigation</li>
+          <li>Report gap closure ratio with 95% CIs: (score_yolo_mitigated - score_yolo_raw) / (score_depth - score_yolo_raw)</li>
+          <li>Target: &gt;60% gap closure on primary exercises</li>
+          <li>Held-out device + held-out exercise reported separately</li>
+        </ul>
+      </div>
+      <div class="box ok"><div class="box-title">G6</div>Validation targets met on val set. No test set touched. W&B experiments logged.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P7</span>
+      <span class="phase-title">Uncertainty, Personalization & Fairness</span>
+      <span class="phase-time">W20–30</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P7.1 Input quality gate: Ready/Adjust/Unsure states based on YOLO confidence scores</li>
+        <li>P7.1 Calibration: reliability diagrams, ECE, conformal prediction intervals</li>
+        <li>P7.2 Personalization: reference repetition onboarding → personal baseline template; prescription-aware limits</li>
+        <li>P7.3 Fairness audit: subgroup metrics at participant level, mixed-effects analysis (participant random effects + device/lighting covariates)</li>
+        <li>Mitigations: colour/illumination augmentation, test-time normalization, estimator choice per subgroup</li>
+        <li>P7.4 Safety: red-flag rules (pain/dizziness/unsafe movement) → halt + human referral</li>
+        <li>Clinician review of all auto-generated feedback wording</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G7</div>Miss-rate and subgroup gap documented vs targets. Mitigations decision recorded.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P8</span>
+      <span class="phase-title">Feedback Engine & On-Device Prototype</span>
+      <span class="phase-time">W22–34</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P8.1 Export: ONNX (backend YOLO) + TFLite (mobile); INT8 quantization; verify numerical parity</li>
+        <li>P8.1 Latency targets: &lt;200ms/frame backend, &lt;100ms mobile, &gt;10 FPS camera pipeline</li>
+        <li>P8.2 App features: webcam + framing guide, exercise selection, rep counter, single-correction feedback, session summary, clinician export</li>
+        <li>P8.2 Accessibility: large text, audio-only mode, colour-blind skeleton, seated-exercise mode</li>
+        <li>P8.3 Privacy: YOLO inference server-side only by default; opt-in keypoint upload; camera-active indicator; delete-my-data via Supabase RLS</li>
+        <li>P8.4 Vercel deploy (frontend) + Railway deploy (FastAPI + YOLO model); Supabase DB hosted</li>
+        <li>P8.5 Usability: 5-8 user tests including older adults; SUS baseline score &gt;70</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G8</div>Latency/FPS/size met. No video leaves device by default. Zero critical safety defects. Live on Vercel.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P9</span>
+      <span class="phase-title">Evaluation Studies & Pilot</span>
+      <span class="phase-time">W30–40</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P9.1 Pre-register analysis plan on OSF before unlocking test set</li>
+        <li>P9.1 Run each system once on frozen test set; no tuning after</li>
+        <li>P9.2 Clinical agreement: ICC, weighted kappa, Bland-Altman vs inter-clinician ceiling</li>
+        <li>P9.3 Pilot feedback effect: randomized/crossover design, 20+ participants, 4-week adherence</li>
+        <li>P9.4 Stress tests: lighting, clothing, angle, distance, occlusion, multiple people, low-end device</li>
+        <li>P9.5 Negative results: document everything that failed, with reasons (included in paper)</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G9</div>All pre-registered analyses executed. Deviations documented. Paper-ready results locked.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P10</span>
+      <span class="phase-title">Research Paper, Dataset & Code Release</span>
+      <span class="phase-time">W36–46</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>P10.1 Manuscript: full structure as per Research Paper tab; target venues: JNER, NPJ Digital Medicine, CVPR Workshop on Health</li>
+        <li>Figures: YOLO pipeline diagram, gap-closure chart, risk-coverage curve, subgroup forest plot, failure gallery</li>
+        <li>Limitations: single site, YOLOv8n accuracy limits, short pilot, simulated impairments</li>
+        <li>P10.2 Release: de-identified YOLO keypoints + labels + datasheet (CC BY 4.0); raw video if consented; model weights; one-command reproduction</li>
+        <li>P10.2 Model card: intended use (research/physio coaching), limits (not medical device), subgroup results, failure modes</li>
+        <li>P10.3 Preprint (arXiv), journal/conference submission, plain-language summary for clinicians</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G10</div>Submitted. GitHub release + Supabase dataset published. Model card live.</div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">P11</span>
+      <span class="phase-title">Closeout & Next Steps</span>
+      <span class="phase-time">W46–48</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>Final checklist reconciliation. Unchecked items documented.</li>
+        <li>Archive data per retention plan. Delete what must be deleted.</li>
+        <li>Retrospective: schedule variance, what worked, lessons.</li>
+        <li>Future backlog: multi-site trial, 3D lifting (YOLO3D), clinician dashboard, multilingual, regulatory pathway (SaMD/FDA)</li>
+        <li>YOLO version migration plan: pin current version, create regression test suite for version bumps</li>
+      </ul>
+      <div class="box ok"><div class="box-title">G11</div>All gaps G1–G8 have documented results. Project formally closed.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ TAB 3: ARCHITECTURE ═══════════ -->
+<div id="tab-arch" class="panel">
+  <h1>System Architecture</h1>
+
+  <h2>System Overview</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+graph TB
+    subgraph Client["🌐 Browser · Vercel CDN"]
+        A[Next.js 14 App] --> B[Webcam Component]
+        B --> C[Frame Capture · 5fps]
+        C --> D[Canvas Skeleton Overlay]
+        A --> E[Progress Dashboard]
+    end
+
+    subgraph API["⚡ FastAPI · Railway"]
+        F["/api/v1/analyze"] --> G["YOLOv8n-pose\n17 Keypoints"]
+        G --> H["Angle Calculator\nper-exercise"]
+        H --> I["Scoring Engine\n0–100 rule-based"]
+        I --> J["Feedback Generator\ncorrective cues"]
+    end
+
+    subgraph DB["🗄 Supabase · Postgres"]
+        K[(sessions)]
+        L[(exercise_records)]
+        M[(exercises)]
+        N[(participant_metadata)]
+    end
+
+    C -->|"base64 JPEG · HTTPS"| F
+    J -->|"keypoints + score + feedback"| D
+    API -->|"insert records"| L
+    API -->|"read config"| M
+    E -->|"anon key · RLS"| DB
+
+    style Client fill:#0f1629,stroke:#1e2d4a,color:#c8d4ee
+    style API fill:#0f1629,stroke:#1e2d4a,color:#c8d4ee
+    style DB fill:#0f1629,stroke:#1e2d4a,color:#c8d4ee
+    </pre>
+  </div>
+
+  <h2>Data Flow (Single Frame Analysis)</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+sequenceDiagram
+    participant B as Browser
+    participant F as FastAPI
+    participant Y as YOLOv8-pose
+    participant S as Supabase
+
+    B->>+F: POST /analyze {frame_b64, exercise_id, session_id}
+    F->>F: decode base64 → cv2 image
+    F->>+Y: model.predict(image, conf=0.5)
+    Y-->>-F: keypoints[17] with (x,y,conf)
+    F->>F: calc_angles(keypoints, exercise_id)
+    F->>F: score_rep(angles, exercise_id)
+    F->>F: detect_rep(angle_history)
+    F->>S: insert exercise_record if rep detected
+    F-->>-B: {keypoints, angles, score, feedback, rep_count, overlay_data}
+    B->>B: draw skeleton on canvas
+    B->>B: update score ring + feedback text
+    </pre>
+  </div>
+
+  <h2>Project File Structure</h2>
+  <div class="diagram">
+    <pre class="tree">
+rehab-coach/
+├── <span class="dir">frontend/</span>                    <span class="note">Next.js 14 → Vercel</span>
+│   ├── <span class="dir">src/app/</span>
+│   │   ├── page.tsx             <span class="note">Landing page + exercise cards</span>
+│   │   ├── <span class="dir">coach/</span>page.tsx      <span class="note">Main coach: webcam + feedback</span>
+│   │   └── <span class="dir">progress/</span>page.tsx  <span class="note">Session history dashboard</span>
+│   ├── <span class="dir">src/components/</span>
+│   │   ├── Webcam.tsx           <span class="note">getUserMedia, frame capture</span>
+│   │   ├── SkeletonOverlay.tsx  <span class="note">Canvas, 17 keypoints, connections</span>
+│   │   ├── FeedbackPanel.tsx    <span class="note">Score ring, rep counter, cue text</span>
+│   │   ├── ExerciseSelector.tsx <span class="note">5 MVP exercises, descriptions</span>
+│   │   └── SessionControls.tsx  <span class="note">Start/Pause/End session</span>
+│   ├── <span class="dir">src/lib/</span>
+│   │   ├── api.ts               <span class="note">axios client, analyzeFrame()</span>
+│   │   ├── supabase.ts          <span class="note">client with anon key</span>
+│   │   └── exercises.ts         <span class="note">exercise definitions + COCO joint map</span>
+│   └── .env.local               <span class="note">NEXT_PUBLIC_API_URL, SUPABASE keys</span>
+│
+├── <span class="dir">backend/</span>                     <span class="note">FastAPI → Railway (Docker)</span>
+│   ├── main.py                  <span class="note">FastAPI app, CORS, all routes</span>
+│   ├── <span class="dir">models/</span>
+│   │   ├── yolo_pose.py         <span class="note">YOLOv8n-pose inference wrapper</span>
+│   │   ├── angle_calculator.py  <span class="note">3-point angle, per-exercise extractors</span>
+│   │   ├── scorer.py            <span class="note">score_rep(), detect_rep() angle tracking</span>
+│   │   └── feedback.py          <span class="note">score→message, worst-angle-first</span>
+│   ├── <span class="dir">database/</span>
+│   │   └── supabase_client.py   <span class="note">service key, insert_record(), sessions</span>
+│   ├── <span class="dir">exercises/</span>
+│   │   └── definitions.json     <span class="note">per-exercise: joints, angle targets, messages</span>
+│   ├── Dockerfile               <span class="note">python:3.11-slim, YOLO auto-downloads</span>
+│   └── requirements.txt
+│
+├── <span class="dir">docs/</span>
+│   ├── MASTER_PLAN.md           <span class="note">this document (source)</span>
+│   ├── ENHANCEMENTS.md          <span class="note">improvements discovered during dev</span>
+│   ├── PROGRESS.md              <span class="note">updated each phase: what was built</span>
+│   └── RESEARCH_PAPER.md        <span class="note">full paper draft</span>
+│
+├── CLAUDE.md                    <span class="note">AI agent context: stack, commands, schema</span>
+├── tasks/todo.md                <span class="note">phase checklist</span>
+└── README.md
+    </pre>
+  </div>
+
+  <h2>ML Model Architecture</h2>
+  <div class="diagram">
+    <pre class="mermaid">
+graph LR
+    A["📱 Phone RGB Frame\n480×640px"] --> B["YOLOv8n-pose\npre-trained COCO"]
+    B --> C["17 Keypoints\n(x,y,conf)"]
+    C --> D["Angle Calculator\n8 per-exercise\nangle sets"]
+    D --> E["Feature Vector\nangles + velocities\n+ segment lengths"]
+    E --> F{Training Phase}
+    F -->|"Research P6"| G["ST-GCN Regressor\nfine-tuned on\nown dataset"]
+    F -->|"MVP Hackathon"| H["Rule-based Scorer\nthreshold deviation\npenalty"]
+    G --> I["Quality Score\n0–100 + per-aspect"]
+    H --> I
+    I --> J["Feedback Generator\ncorrective cue text"]
+    </pre>
+  </div>
+</div>
+
+<!-- ═══════════ TAB 4: TECH STACK ═══════════ -->
+<div id="tab-tech" class="panel">
+  <h1>Tech Stack</h1>
+  <p>Chosen for hackathon speed, CLI accessibility, free tiers, and long-term research viability.</p>
+
+  <div class="grid2">
+    <div class="phase-card" style="margin:0">
+      <div class="phase-header" style="cursor:default">
+        <span class="phase-num">FE</span>
+        <span class="phase-title">Frontend</span>
+      </div>
+      <div class="phase-body">
+        <table>
+          <tr><td><strong>Framework</strong></td><td>Next.js 14 (App Router)</td></tr>
+          <tr><td><strong>Language</strong></td><td>TypeScript</td></tr>
+          <tr><td><strong>Styling</strong></td><td>Tailwind CSS</td></tr>
+          <tr><td><strong>Camera</strong></td><td>Web API: getUserMedia</td></tr>
+          <tr><td><strong>Rendering</strong></td><td>Canvas API (skeleton)</td></tr>
+          <tr><td><strong>HTTP</strong></td><td>axios</td></tr>
+          <tr><td><strong>Deploy</strong></td><td>Vercel (auto from GitHub)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="phase-card" style="margin:0">
+      <div class="phase-header" style="cursor:default">
+        <span class="phase-num">BE</span>
+        <span class="phase-title">Backend</span>
+      </div>
+      <div class="phase-body">
+        <table>
+          <tr><td><strong>Framework</strong></td><td>FastAPI + Uvicorn</td></tr>
+          <tr><td><strong>Language</strong></td><td>Python 3.11</td></tr>
+          <tr><td><strong>Pose ML</strong></td><td><strong>YOLOv8n-pose</strong> (ultralytics)</td></tr>
+          <tr><td><strong>Image</strong></td><td>OpenCV (headless)</td></tr>
+          <tr><td><strong>Math</strong></td><td>NumPy</td></tr>
+          <tr><td><strong>Validation</strong></td><td>Pydantic v2</td></tr>
+          <tr><td><strong>Deploy</strong></td><td>Railway (Docker)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h2>Database: Supabase (Postgres)</h2>
+  <div class="box info">
+    <div class="box-title">Why Supabase</div>
+    Free tier · Hosted Postgres · REST + realtime + storage · CLI: <code>npx supabase</code> · Python SDK + JS SDK · RLS built-in · Easy to use from CLI and code
+  </div>
+
+  <h3>Schema SQL</h3>
+  <pre><code><span class="comment">-- Run in Supabase SQL Editor</span>
+
+<span class="kw">CREATE TABLE</span> exercises (
+  id TEXT <span class="kw">PRIMARY KEY</span>,
+  name TEXT <span class="kw">NOT NULL</span>,
+  description TEXT,
+  target_joints TEXT[],
+  scoring_config JSONB,     <span class="comment">-- {joint: {min,max,weight}, ...}</span>
+  instructions TEXT[]
+);
+
+<span class="kw">CREATE TABLE</span> sessions (
+  id UUID <span class="kw">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  user_id TEXT,             <span class="comment">-- pseudonymized or anon</span>
+  exercise_set TEXT[],
+  started_at TIMESTAMPTZ <span class="kw">DEFAULT</span> now(),
+  ended_at TIMESTAMPTZ,
+  status TEXT <span class="kw">DEFAULT</span> <span class="str">'active'</span>
+);
+
+<span class="kw">CREATE TABLE</span> exercise_records (
+  id UUID <span class="kw">PRIMARY KEY DEFAULT</span> gen_random_uuid(),
+  session_id UUID <span class="kw">REFERENCES</span> sessions(id) <span class="kw">ON DELETE CASCADE</span>,
+  exercise_name TEXT <span class="kw">NOT NULL</span>,
+  rep_number INT,
+  score FLOAT,              <span class="comment">-- 0–100</span>
+  feedback TEXT,
+  keypoints JSONB,          <span class="comment">-- [{x,y,conf}, ...] × 17</span>
+  angles JSONB,             <span class="comment">-- {knee_angle: 92.3, ...}</span>
+  recorded_at TIMESTAMPTZ <span class="kw">DEFAULT</span> now()
+);
+
+<span class="comment">-- Enable RLS</span>
+<span class="kw">ALTER TABLE</span> sessions <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> exercise_records <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="comment">-- Anon can read own session by session_id</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"read_own_session"</span> <span class="kw">ON</span> sessions
+  <span class="kw">FOR SELECT USING</span> (<span class="kw">true</span>);  <span class="comment">-- tighten in production</span></code></pre>
+
+  <h2>YOLO vs MediaPipe Decision</h2>
+  <div class="overflow-x">
+    <table>
+      <tr><th>Criterion</th><th>YOLOv8n-pose ✓</th><th>MediaPipe Pose</th></tr>
+      <tr><td>CLI trainable</td><td><span class="badge green">Yes</span> <code>yolo train</code></td><td><span class="badge red">No</span> (fine-tune only)</td></tr>
+      <tr><td>Occlusion handling</td><td><span class="badge green">Better</span></td><td><span class="badge yellow">Weaker</span></td></tr>
+      <tr><td>GPU inference</td><td><span class="badge green">Native CUDA</span></td><td><span class="badge yellow">Limited</span></td></tr>
+      <tr><td>Mobile CPU</td><td><span class="badge yellow">Heavy (nano ok)</span></td><td><span class="badge green">Optimized</span></td></tr>
+      <tr><td>Keypoints</td><td>17 (COCO)</td><td>33 (BlazePose)</td></tr>
+      <tr><td>Setup</td><td><code>pip install ultralytics</code></td><td><code>pip install mediapipe</code></td></tr>
+      <tr><td>Model size</td><td>6MB (nano)</td><td>~25MB</td></tr>
+      <tr><td>Research extensibility</td><td><span class="badge green">Custom training</span></td><td><span class="badge red">Black box</span></td></tr>
+    </table>
+  </div>
+  <div class="box ok"><div class="box-title">Decision: YOLOv8n-pose for backend server inference</div>Use MediaPipe only as comparison baseline in P3. YOLO is trainable on our custom dataset in P6, closing G7 (custom-trained model gap).</div>
+
+  <h2>Key Commands Cheatsheet</h2>
+  <pre><code><span class="comment"># Backend dev</span>
+<span class="cmd">cd backend && source venv/bin/activate</span>
+<span class="cmd">uvicorn main:app --reload --port 8000</span>
+
+<span class="comment"># Test YOLO inference</span>
+<span class="cmd">python -c "from ultralytics import YOLO; m=YOLO('yolov8n-pose.pt'); print(m.info())"</span>
+
+<span class="comment"># Frontend dev</span>
+<span class="cmd">cd frontend && npm run dev</span>
+
+<span class="comment"># Supabase CLI</span>
+<span class="cmd">npx supabase login</span>
+<span class="cmd">npx supabase db push</span>
+
+<span class="comment"># Deploy</span>
+<span class="cmd">vercel --prod</span>                     <span class="comment"># frontend</span>
+<span class="cmd">railway up</span>                        <span class="comment"># backend via CLI</span>
+
+<span class="comment"># Research: train custom YOLO pose model (P6)</span>
+<span class="cmd">yolo pose train data=rehab_pose.yaml model=yolov8n-pose.pt epochs=100 imgsz=640</span>
+
+<span class="comment"># Evaluate</span>
+<span class="cmd">python evaluate.py --model yolo_nano --dataset ui_prmd --seed 42</span></code></pre>
+</div>
+
+<!-- ═══════════ TAB 5: RESEARCH PAPER ═══════════ -->
+<div id="tab-research" class="panel">
+  <h1>Research Paper Structure</h1>
+  <p>Single paper combining all prior research + new contributions. What we found · Where the gap is · What we implemented.</p>
+
+  <div class="box info">
+    <div class="box-title">What Makes This Paper Unique / Novel Contribution</div>
+    <strong>First study</strong> to: (1) validate YOLOv8-pose specifically for physiotherapy exercise quality scoring on phone RGB; (2) characterize the depth-to-phone keypoint transfer gap with explicit closure metrics; (3) report fairness subgroup results (skin tone × age × impairment) in a rehab coaching context; (4) release a labeled phone-RGB rehab dataset with YOLO keypoints + clinical scores.
+  </div>
+
+  <h2>Paper Structure (Full)</h2>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§0</span>
+      <span class="phase-title">Abstract (250 words)</span>
+      <span class="phase-time">Write last</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li><strong>Background</strong>: Vision-based rehab coaching gap — models trained on depth cameras fail on phone RGB</li>
+        <li><strong>Objective</strong>: Develop and validate YOLOv8-pose pipeline for exercise quality scoring from phone camera</li>
+        <li><strong>Methods</strong>: n= participants, 8 exercises, YOLOv8n-pose keypoints, ST-GCN scoring, clinical agreement study</li>
+        <li><strong>Results</strong>: MAE X°, ICC Y (CI), gap closure Z%, subgroup gap &lt;10% after mitigation</li>
+        <li><strong>Conclusions</strong>: Phone-RGB viable for rehab coaching with YOLO + noise mitigation; fairness gaps exist</li>
+        <li>Keywords: physiotherapy AI, pose estimation, exercise quality, YOLOv8, mobile health</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§1</span>
+      <span class="phase-title">Problem Statement</span>
+      <span class="phase-time">~300 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>Musculoskeletal conditions: 1.71B affected globally (WHO 2021); physiotherapy access gap especially in LMICs</li>
+        <li>Digital coaching potential: Kaia Health, Hinge Health market evidence</li>
+        <li>Critical gap: existing AI models require depth cameras or lab-grade sensors — not available on consumer phones</li>
+        <li>Consequence: patients exercising incorrectly without real-time correction → poor outcomes, re-injury</li>
+        <li>Research questions RQ1–RQ5: (1) YOLO accuracy vs goniometer; (2) quality model agreement with clinicians; (3) transfer gap magnitude; (4) fairness across subgroups; (5) feedback effect on form quality</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§2</span>
+      <span class="phase-title">Introduction: Territory → Niche → Purpose</span>
+      <span class="phase-time">~800 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li><strong>Territory (past)</strong>: Graph-convolutional models (ST-GCN, DGNN) on UI-PRMD and KIMORE benchmarks; depth-camera rehab coaching (Kaia, Hinge); MediaPipe in fitness apps</li>
+        <li><strong>Gap (niche)</strong>: No study tests YOLO-pose for rehabilitation exercise scoring; no study reports RGB-only phone performance vs clinical ground truth; fairness not tested in rehab AI</li>
+        <li><strong>Purpose</strong>: This study closes the niche by: validating YOLOv8n-pose for 8 rehab exercises, measuring the depth-to-phone keypoint transfer gap, applying noise-aware training to close the gap, and reporting fairness results across 4 skin-tone bands</li>
+        <li>Novelty statement: "To our knowledge, this is the first study to..."</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§3</span>
+      <span class="phase-title">Literature Review</span>
+      <span class="phase-time">~2000 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li><strong>§3.1 Datasets</strong>: UI-PRMD (Vakanski 2018), KIMORE (Capecci 2019), IRDS, IntelliRehab; discuss lab vs real-world gap</li>
+        <li><strong>§3.2 Pose Estimation</strong>: OpenPose (Cao 2017), MediaPipe BlazePose (Bazarevsky 2020), YOLOv8-pose (Jocher 2023), ViTPose (Xu 2022); compare on rehab-relevant metrics</li>
+        <li><strong>§3.3 Exercise Quality Models</strong>: ST-GCN (Yan 2018), DGNN, contrastive learning approaches; performance on KIMORE/UI-PRMD</li>
+        <li><strong>§3.4 Clinical Evidence</strong>: Kaia app (ICC 0.828) — only 6 exercises; Hinge Health; Sword Health (vendor claims)</li>
+        <li><strong>§3.5 Impaired Movement</strong>: post-stroke model failure at chance (∼50%); no impaired-specific training</li>
+        <li><strong>§3.6 Fairness</strong>: pose estimators barely tested across skin tone, age, body type; no rehab study reports subgroup results</li>
+        <li><strong>§3.7 Gap Table</strong>: G1–G8 mapped to literature, each with citation evidence of absence</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§4</span>
+      <span class="phase-title">Methodology</span>
+      <span class="phase-time">~2500 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li><strong>§4.1 Study Design</strong>: mixed-methods (validity study + clinical agreement + pilot RCT); pre-registered on OSF</li>
+        <li><strong>§4.2 Pose Pipeline</strong>: YOLOv8n-pose, input resolution, preprocessing, keypoint confidence threshold, temporal smoothing</li>
+        <li><strong>§4.3 Data Collection</strong>: participant demographics, devices, environments, protocol, reference measurements</li>
+        <li><strong>§4.4 Annotation</strong>: clinician rubric, 2-rater design, ICC, adjudication</li>
+        <li><strong>§4.5 Model Training</strong>: ST-GCN with exercise embedding, noise-aware augmentation from P5 noise model, pretrain→finetune strategy</li>
+        <li><strong>§4.6 Evaluation</strong>: MAE, RMSE, ICC, Bland-Altman, gap closure ratio, risk-coverage, subgroup analysis</li>
+        <li><strong>§4.7 Web Scraping / Web Search Method</strong>: literature search queries (Google Scholar, PubMed, IEEE Xplore, arXiv), PRISMA flow, inclusion criteria</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§5</span>
+      <span class="phase-title">Results</span>
+      <span class="phase-time">~1500 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>§5.1 Pose validity: MAE per joint, ICC vs goniometer, Bland-Altman limits by exercise</li>
+        <li>§5.2 Transfer gap: clean depth vs phone YOLO vs phone YOLO + mitigation (gap closure ratio with 95% CI)</li>
+        <li>§5.3 Quality model: ICC vs clinicians, comparison to inter-clinician ceiling</li>
+        <li>§5.4 Fairness: subgroup table (skin tone × age × impairment), forest plot of ICC differences</li>
+        <li>§5.5 Pilot: form quality improvement, adherence rate, SUS score</li>
+        <li>§5.6 System performance: latency by device tier, FPS, battery</li>
+        <li>Failure gallery: representative failure cases with root causes</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-num">§6</span>
+      <span class="phase-title">Discussion + Conclusion</span>
+      <span class="phase-time">~1200 words</span>
+    </div>
+    <div class="phase-body collapsed">
+      <ul class="task-list">
+        <li>§6.1 Principal findings: "The findings clearly show that [1] YOLOv8n-pose achieves clinically acceptable accuracy... [2] noise-aware training closes X% of the depth-to-phone gap..."</li>
+        <li>§6.2 Explanation: why YOLO outperforms MediaPipe on occlusion, training extensibility</li>
+        <li>§6.3 Comparison to prior work: vs Kaia ICC 0.828, vs UI-PRMD baseline results</li>
+        <li>§6.4 Limitations: single site, YOLOv8n accuracy ceiling, short pilot (4 weeks), simulated impairments in phase 1, not a certified medical device</li>
+        <li>§6.5 Conclusion: phone-RGB + YOLOv8-pose + noise mitigation achieves clinician-level agreement; fairness gaps require ongoing monitoring</li>
+        <li>§6.6 Future: multi-site, 3D lifting, YOLOv9/10 upgrades, FDA SaMD pathway assessment</li>
+        <li>Acknowledgements: clinical partners, ethics board, participants</li>
+        <li>References: APA 7th, 40–60 citations, all verified against full text</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Search Queries for Literature</h2>
+  <pre><code><span class="comment"># Google Scholar / PubMed / IEEE Xplore / arXiv</span>
+<span class="str">"exercise quality assessment" "pose estimation" "physiotherapy"</span>
+<span class="str">"YOLO pose" "rehabilitation" OR "physical therapy"</span>
+<span class="str">"MediaPipe" "exercise" "clinical" "agreement"</span>
+<span class="str">"ST-GCN" "skeleton" "exercise quality"</span>
+<span class="str">"UI-PRMD" OR "KIMORE" exercise dataset</span>
+<span class="str">"pose estimation" "fairness" "skin tone" OR "subgroup"</span>
+<span class="str">"phone camera" "joint angle" "goniometer" validation</span>
+<span class="str">"vision based physiotherapy" mobile "deep learning"</span></code></pre>
+</div>
+
+</div><!-- content -->
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+function toggle(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('collapsed');
+}
+// Expand first card in each panel on load
+document.querySelectorAll('.phase-body').forEach((b, i) => {
+  if (i > 0) b.classList.add('collapsed');
+});
+// Open first card of active panel
+const firstCard = document.querySelector('.panel.active .phase-body');
+if (firstCard) firstCard.classList.remove('collapsed');
+</script>
+
+<!--claude-mermaid-runtime-begin:3847-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+function source(el){
+var out='';
+for(var n=el.firstChild;n;n=n.nextSibling){
+if(n.nodeType===3)out+=n.data;
+else if(n.nodeName==='BR')out+='<br>';
+else if(n.nodeType===1)out+=(out.slice(-1)==='<'&&n.textContent[0]==='>'?'<'+n.localName+'>':'')+source(n);
+}
+return out;
+}
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:source(pre),text:pre.textContent};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).catch(function(e){
+if(it.src===it.text)throw e;
+return mermaid.render(id,it.text);
+}).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+</body></html>
