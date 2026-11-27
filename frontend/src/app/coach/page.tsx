@@ -7,6 +7,7 @@ import { SkeletonOverlay } from "@/components/SkeletonOverlay";
 import { FeedbackPanel } from "@/components/FeedbackPanel";
 import { ExerciseSelector } from "@/components/ExerciseSelector";
 import { SessionControls } from "@/components/SessionControls";
+import { RequireAuth } from "@/components/RequireAuth";
 import { EXERCISES } from "@/lib/exercises";
 import { analyzeFrame } from "@/lib/api";
 import { getActiveIdentity, getCoachPreferences, saveCoachPreferences } from "@/lib/supabase";
@@ -321,8 +322,10 @@ function CoachPageInner() {
 
 export default function CoachPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-10 text-slate-400">Loading coach...</div>}>
-      <CoachPageInner />
-    </Suspense>
+    <RequireAuth featureName="Live pose coaching">
+      <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-10 text-slate-400">Loading coach...</div>}>
+        <CoachPageInner />
+      </Suspense>
+    </RequireAuth>
   );
 }

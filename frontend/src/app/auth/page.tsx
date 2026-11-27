@@ -70,7 +70,10 @@ export default function AuthPage() {
           password,
         });
         saveStoredSession(res.patient, res.token);
-        router.push(res.patient.onboarding_completed ? "/dashboard" : "/onboarding");
+        const nextParam =
+          typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("next") : null;
+        const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
+        router.push(res.patient.onboarding_completed ? (safeNext || "/dashboard") : "/onboarding");
       }
     } catch (err: any) {
       const detail = err?.response?.data?.detail;
@@ -78,13 +81,6 @@ export default function AuthPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleGuestDemo = () => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("rehab_demo_name", "Guest Evaluation");
-    }
-    router.push("/dashboard");
   };
 
   return (
@@ -245,18 +241,9 @@ export default function AuthPage() {
           </button>
         </form>
 
-        <div className="border-t border-[var(--border-hairline)] pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <ShieldCheck className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
-            <span>PBKDF2-SHA256 secured, zero raw image storage</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleGuestDemo}
-            className="text-xs font-semibold text-[var(--text-secondary)] hover:text-white underline text-left sm:text-right min-h-[36px] cursor-pointer"
-          >
-            Continue in guest demo
-          </button>
+        <div className="border-t border-[var(--border-hairline)] pt-4 flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <ShieldCheck className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+          <span>PBKDF2-SHA256 secured, zero raw image storage. Sign in required for all clinical features.</span>
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
   Settings,
   User,
   LogOut,
+  Lock,
   Menu,
   X,
 } from "lucide-react";
@@ -106,14 +107,22 @@ export const Navbar: React.FC = () => {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className={`flex items-center gap-3 px-3.5 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
+                  className={`flex items-center justify-between gap-3 px-3.5 min-h-[44px] rounded-lg text-sm font-semibold transition-colors ${
                     active
                       ? "bg-[var(--accent-primary-dim)] text-[var(--accent-primary)]"
                       : "text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-elevated)]"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {!isSignedIn && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-normal text-[var(--text-muted)]">
+                      <Lock className="w-3 h-3" />
+                      Sign in required
+                    </span>
+                  )}
                 </Link>
               );
             })}

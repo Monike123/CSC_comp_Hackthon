@@ -14,6 +14,7 @@ import {
   saveStoredSession,
 } from "@/lib/supabase";
 import { updateProfileSettings } from "@/lib/api";
+import { RequireAuth } from "@/components/RequireAuth";
 
 const CONDITIONS = [
   "Knee / ACL / TKA Rehab",
@@ -32,7 +33,7 @@ const PRECAUTIONS = [
   "Lumbar BLT (No Bending/Lifting/Twisting)",
 ];
 
-export default function SettingsPage() {
+function SettingsPageInner() {
   const router = useRouter();
   const [identity, setIdentity] = useState<ActiveIdentity | null>(null);
   const [fullName, setFullName] = useState("");
@@ -385,5 +386,13 @@ export default function SettingsPage() {
         </div>
       </section>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <RequireAuth featureName="Patient & coach settings">
+      <SettingsPageInner />
+    </RequireAuth>
   );
 }

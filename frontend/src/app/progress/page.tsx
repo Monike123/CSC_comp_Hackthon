@@ -6,6 +6,7 @@ import { RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
 import { DbSession, DbExerciseRecord, getActiveIdentity } from "@/lib/supabase";
 import { getRecentSessions, getSessionDetail } from "@/lib/api";
 import { EXERCISES } from "@/lib/exercises";
+import { RequireAuth } from "@/components/RequireAuth";
 
 type SessionDetail = DbSession & {
   records?: DbExerciseRecord[];
@@ -13,7 +14,7 @@ type SessionDetail = DbSession & {
   ended_at?: string | null;
 };
 
-export default function ProgressPage() {
+function ProgressPageInner() {
   const [sessions, setSessions] = useState<DbSession[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -197,5 +198,13 @@ export default function ProgressPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProgressPage() {
+  return (
+    <RequireAuth featureName="Session history & rep log">
+      <ProgressPageInner />
+    </RequireAuth>
   );
 }

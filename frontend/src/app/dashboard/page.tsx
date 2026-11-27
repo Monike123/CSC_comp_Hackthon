@@ -6,6 +6,7 @@ import { Copy, Check, Play, ClipboardList } from "lucide-react";
 import { getActiveIdentity, ActiveIdentity, RehabPlan } from "@/lib/supabase";
 import { AnalyticsSummary, getAnalytics, getPlans } from "@/lib/api";
 import { EXERCISE_LIST, EXERCISES } from "@/lib/exercises";
+import { RequireAuth } from "@/components/RequireAuth";
 
 const COMP_LABELS: Record<string, string> = {
   knee_valgus: "Medial knee collapse (valgus)",
@@ -17,7 +18,7 @@ const COMP_LABELS: Record<string, string> = {
   excessive_lumbar_flexion: "Excessive lumbar hinge flexion",
 };
 
-export default function DashboardPage() {
+function DashboardPageInner() {
   const [identity, setIdentity] = useState<ActiveIdentity | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<string>("all");
   const [analytics, setAnalytics] = useState<AnalyticsSummary | null>(null);
@@ -305,5 +306,13 @@ export default function DashboardPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <RequireAuth featureName="Clinical analytics dashboard">
+      <DashboardPageInner />
+    </RequireAuth>
   );
 }

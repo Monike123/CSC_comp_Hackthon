@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveOnboarding } from "@/lib/api";
 import { getStoredPatient, saveStoredSession } from "@/lib/supabase";
+import { RequireAuth } from "@/components/RequireAuth";
 
 const CONDITIONS = [
   "Knee / ACL / TKA Rehab",
@@ -22,7 +23,7 @@ const PRECAUTIONS = [
   "Lumbar BLT (No Bending/Lifting/Twisting)",
 ];
 
-export default function OnboardingPage() {
+function OnboardingPageInner() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [conditionFocus, setConditionFocus] = useState(CONDITIONS[0]);
@@ -281,5 +282,13 @@ export default function OnboardingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function OnboardingPage() {
+  return (
+    <RequireAuth featureName="Clinical setup walkthrough">
+      <OnboardingPageInner />
+    </RequireAuth>
   );
 }

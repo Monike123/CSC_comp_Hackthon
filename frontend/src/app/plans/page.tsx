@@ -6,8 +6,9 @@ import { Plus, Play, CheckCircle2 } from "lucide-react";
 import { getActiveIdentity, ActiveIdentity, RehabPlan } from "@/lib/supabase";
 import { createPlan, getPlans } from "@/lib/api";
 import { EXERCISE_LIST, EXERCISES } from "@/lib/exercises";
+import { RequireAuth } from "@/components/RequireAuth";
 
-export default function PlansPage() {
+function PlansPageInner() {
   const [identity, setIdentity] = useState<ActiveIdentity | null>(null);
   const [plans, setPlans] = useState<RehabPlan[]>([]);
   const [title, setTitle] = useState("Lower Limb Stability & ROM Block");
@@ -184,5 +185,13 @@ export default function PlansPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function PlansPage() {
+  return (
+    <RequireAuth featureName="Session plans">
+      <PlansPageInner />
+    </RequireAuth>
   );
 }
