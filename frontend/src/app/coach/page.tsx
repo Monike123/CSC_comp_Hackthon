@@ -9,7 +9,7 @@ import { ExerciseSelector } from "@/components/ExerciseSelector";
 import { SessionControls } from "@/components/SessionControls";
 import { EXERCISES } from "@/lib/exercises";
 import { analyzeFrame } from "@/lib/api";
-import { getActiveIdentity, getCoachPreferences } from "@/lib/supabase";
+import { getActiveIdentity, getCoachPreferences, saveCoachPreferences } from "@/lib/supabase";
 import { AlertCircle, Wifi, WifiOff } from "lucide-react";
 
 const BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -36,6 +36,7 @@ function CoachPageInner() {
   const [backendOnline, setBackendOnline] = useState<boolean>(true);
   const [phase, setPhase] = useState<string | null>(null);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(false);
+  const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
 
   const inFlightRef = useRef<boolean>(false);
   const repStateRef = useRef<any>(null);
@@ -54,8 +55,19 @@ function CoachPageInner() {
   }, [taskIdParam]);
 
   useEffect(() => {
-    setVoiceEnabled(getCoachPreferences().voiceEnabled);
+    const prefs = getCoachPreferences();
+    setVoiceEnabled(prefs.voiceEnabled);
+    setCameraFacing(prefs.cameraFacing);
   }, []);
+
+  const handleToggleCamera = () => {
+    setCameraFacing((prev) => {
+      const next = prev === "user" ? "environment" : "user";
+      const prefs = getCoachPreferences();
+      saveCoachPreferences({ ...prefs, cameraFacing: next });
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!voiceEnabled || !isStreaming || !feedback) return;
@@ -196,14 +208,20 @@ function CoachPageInner() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-800">
-            <Webcam onFrame={handleFrame} isStreaming={isStreaming} />
+          <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-[var(--border-hairline)]">
+            <Webcam
+              onFrame={handleFrame}
+              isStreaming={isStreaming}
+              facingMode={cameraFacing}
+              onToggleFacing={handleToggleCamera}
+            />
             <SkeletonOverlay
               keypoints={keypoints}
               imageShape={imageShape}
               score={currentScore}
               primaryAngle={primaryAngle}
               exerciseType={selectedExercise}
+              mirrored={cameraFacing === "user"}
             />
           </div>
 

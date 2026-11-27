@@ -18,6 +18,7 @@ interface SkeletonOverlayProps {
   score: number;
   primaryAngle: number | null;
   exerciseType: string;
+  mirrored?: boolean;
 }
 
 function getContainRect(containerW: number, containerH: number, srcW: number, srcH: number) {
@@ -35,6 +36,7 @@ export const SkeletonOverlay: React.FC<SkeletonOverlayProps> = ({
   score,
   primaryAngle,
   exerciseType,
+  mirrored = true,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -79,7 +81,7 @@ export const SkeletonOverlay: React.FC<SkeletonOverlayProps> = ({
     if (keypoints.length === 0) return;
 
     const { scale, offsetX, offsetY } = getContainRect(size.w, size.h, srcW, srcH);
-    const mapX = (x: number) => offsetX + (srcW - x) * scale; // mirror X to match mirrored video
+    const mapX = (x: number) => (mirrored ? offsetX + (srcW - x) * scale : offsetX + x * scale);
     const mapY = (y: number) => offsetY + y * scale;
 
     let strokeColor = "#10B981";
@@ -136,7 +138,7 @@ export const SkeletonOverlay: React.FC<SkeletonOverlayProps> = ({
         ctx.fillText(text, tx, ty);
       }
     }
-  }, [keypoints, imageShape, score, primaryAngle, exerciseType, size]);
+  }, [keypoints, imageShape, score, primaryAngle, exerciseType, mirrored, size]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />;
 };

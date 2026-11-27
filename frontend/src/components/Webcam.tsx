@@ -1,16 +1,23 @@
 "use client";
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
-import { Camera, AlertCircle, RefreshCw, MonitorPlay } from "lucide-react";
-import { getCoachPreferences } from "@/lib/supabase";
+import { Camera, AlertCircle, RefreshCw, MonitorPlay, SwitchCamera } from "lucide-react";
 
 interface WebcamProps {
   onFrame: (base64Image: string) => void;
   isStreaming: boolean;
+  facingMode?: "user" | "environment";
+  onToggleFacing?: () => void;
   onVideoReady?: (video: HTMLVideoElement) => void;
 }
 
-export const Webcam: React.FC<WebcamProps> = ({ onFrame, isStreaming, onVideoReady }) => {
+export const Webcam: React.FC<WebcamProps> = ({
+  onFrame,
+  isStreaming,
+  facingMode = "user",
+  onToggleFacing,
+  onVideoReady,
+}) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -26,16 +33,16 @@ export const Webcam: React.FC<WebcamProps> = ({ onFrame, isStreaming, onVideoRea
   }, []);
 
   const startCamera = useCallback(async () => {
+    stopTracks();
     setIsInitializing(true);
     setError(null);
     setDemoMode(false);
     try {
-      const preferredFacing = getCoachPreferences().cameraFacing;
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 640 },
           height: { ideal: 480 },
-          facingMode: { ideal: preferredFacing },
+          facingMode: { ideal: facingMode },
         },
         audio: false,
       });
@@ -61,7 +68,7 @@ export const Webcam: React.FC<WebcamProps> = ({ onFrame, isStreaming, onVideoRea
         setError(`Unable to access camera: ${err.message || "Unknown error"}`);
       }
     }
-  }, [onVideoReady]);
+  }, [facingMode, onVideoReady, stopTracks]);
 
   useEffect(() => {
     startCamera();
@@ -133,10 +140,23 @@ export const Webcam: React.FC<WebcamProps> = ({ onFrame, isStreaming, onVideoRea
         ref={videoRef}
         playsInline
         muted
-        className={`w-full h-full object-contain transform -scale-x-100 ${
+        className={`w-full h-full object-contain ${facingMode === "user" ? "transform -scale-x-100" : ""} ${
           isInitializing || error || demoMode ? "hidden" : "block"
         }`}
       />
+
+      {onToggleFacing && !demoMode && !error && (
+        <button
+          type="button"
+          onClick={onToggleFacing}
+          title="Flip front / rear camera"
+          aria-label="Flip front or rear camera"
+          className="absolute top-3 right-3 z-30 inline-flex items-center gap-2 px-3 min-h-[44px] rounded-lg bg-[oklch(0.14_0.014_238_/_0.82)] hover:bg-[oklch(0.20_0.016_238_/_0.92)] border border-[var(--border-hairline)] text-xs font-semibold text-white backdrop-blur-sm transition-colors cursor-pointer"
+        >
+          <SwitchCamera className="w-4 h-4 text-[var(--accent-primary)]" />
+          <span>{facingMode === "user" ? "Rear camera" : "Front camera"}</span>
+        </button>
+      )}
 
       {demoMode && !error && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-slate-300 p-6 text-center bg-slate-950">
