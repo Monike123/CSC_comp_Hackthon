@@ -5,7 +5,7 @@ export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localh
 
 export const apiClient = axios.create({
   baseURL: BACKEND_URL,
-  timeout: 8000,
+  timeout: 45000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -92,7 +92,7 @@ export async function saveOnboarding(payload: {
 }
 
 export async function analyzeFrame(payload: AnalyzePayload): Promise<AnalyzeResult> {
-  const response = await apiClient.post<AnalyzeResult>("/api/v1/analyze", payload);
+  const response = await apiClient.post<AnalyzeResult>("/api/v1/analyze", payload, { timeout: 10000 });
   return response.data;
 }
 
