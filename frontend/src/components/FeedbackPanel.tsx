@@ -11,7 +11,16 @@ interface FeedbackPanelProps {
   primaryAngle: number | null;
   targetAngleName: string;
   recentRepScores: number[];
+  phase?: string | null;
 }
+
+const phaseLabels: Record<string, string> = {
+  READY: "Ready",
+  INFLECTION: "Active",
+  RETURNING: "Returning",
+  rest: "Rest",
+  active: "Active",
+};
 
 export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
   score,
@@ -21,6 +30,7 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
   primaryAngle,
   targetAngleName,
   recentRepScores,
+  phase,
 }) => {
   // SVG Ring calculation
   const radius = 42;
@@ -108,7 +118,14 @@ export const FeedbackPanel: React.FC<FeedbackPanelProps> = ({
       <div className={`flex items-start gap-3 p-4 rounded-xl border transition-all ${statusBg}`}>
         <StatusIcon className="w-5 h-5 flex-shrink-0 mt-0.5" />
         <div className="flex-1">
-          <p className="text-sm font-semibold leading-relaxed">{feedback}</p>
+          <div className="flex items-center gap-2 mb-1">
+            <p className="text-sm font-semibold leading-relaxed">{feedback}</p>
+          </div>
+          {phase && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-950/30 border border-white/10 text-[10px] font-bold uppercase tracking-wider">
+              Phase: {phaseLabels[phase] || phase}
+            </span>
+          )}
         </div>
       </div>
 

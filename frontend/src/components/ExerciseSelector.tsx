@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import { EXERCISES, ExerciseConfig } from "@/lib/exercises";
-import { Dumbbell, Activity, Check } from "lucide-react";
+import { EXERCISE_LIST, EXERCISES } from "@/lib/exercises";
 
 interface ExerciseSelectorProps {
   selectedExercise: string;
@@ -15,46 +14,48 @@ export const ExerciseSelector: React.FC<ExerciseSelectorProps> = ({
   onSelect,
   disabled = false,
 }) => {
-  const exercisesList = Object.values(EXERCISES);
+  const activeEx = EXERCISES[selectedExercise] || EXERCISES.squat;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 w-full">
-      {exercisesList.map((ex: ExerciseConfig) => {
-        const isSelected = selectedExercise === ex.id;
-        return (
-          <button
-            key={ex.id}
-            onClick={() => !disabled && onSelect(ex.id)}
-            disabled={disabled}
-            className={`flex flex-col text-left p-4 rounded-xl border transition-all duration-200 relative ${
-              isSelected
-                ? "bg-indigo-600/15 border-indigo-500 shadow-lg shadow-indigo-500/10"
-                : "bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-800/40"
-            } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-          >
-            {isSelected && (
-              <span className="absolute top-3 right-3 w-5 h-5 bg-indigo-500 rounded-full flex items-center justify-center text-white">
-                <Check className="w-3.5 h-3.5" />
-              </span>
-            )}
-            <div className="flex items-center gap-2 mb-2">
-              <div
-                className={`p-2 rounded-lg ${
-                  isSelected ? "bg-indigo-500 text-white" : "bg-slate-800 text-slate-400"
-                }`}
-              >
-                <Dumbbell className="w-4 h-4" />
-              </div>
-              <h3 className="font-semibold text-sm text-white leading-tight">{ex.name}</h3>
-            </div>
-            <p className="text-xs text-slate-400 line-clamp-1 mb-2">{ex.targetBodyPart}</p>
-            <div className="mt-auto flex items-center gap-1.5 text-[11px] text-indigo-300 font-medium bg-indigo-950/40 px-2 py-1 rounded-md border border-indigo-900/40">
-              <Activity className="w-3 h-3 text-indigo-400" />
-              <span>Target: {ex.targetRom[0]}°–{ex.targetRom[1]}°</span>
-            </div>
-          </button>
-        );
-      })}
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <label htmlFor="exercise-select-dropdown" className="block text-xs font-semibold text-[var(--text-secondary)]">
+          Active physiotherapy module (10 clinical exercises)
+        </label>
+        <select
+          id="exercise-select-dropdown"
+          disabled={disabled}
+          value={selectedExercise}
+          onChange={(e) => onSelect(e.target.value)}
+          className="w-full min-h-[44px] rounded-lg elevated-card px-3.5 text-sm font-semibold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)] disabled:opacity-50"
+        >
+          <optgroup label="Core verified modules">
+            {EXERCISE_LIST.filter((e) => e.tier === "core").map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.name} ({ex.kineticChain})
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Clinical beta modules">
+            {EXERCISE_LIST.filter((e) => e.tier === "beta").map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.name} ({ex.kineticChain})
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </div>
+
+      <div className="elevated-card rounded-lg p-3.5 space-y-2 text-xs">
+        <div className="flex items-center justify-between">
+          <span className="font-semibold text-[var(--text-primary)]">{activeEx.targetAngleName}</span>
+          <span className="font-telemetry font-bold text-[var(--accent-primary)]">
+            {activeEx.targetRom[0]}–{activeEx.targetRom[1]}°
+          </span>
+        </div>
+        <p className="text-[var(--text-muted)]">{activeEx.aaosNorm}</p>
+        <p className="text-[var(--accent-amber)]">{activeEx.precautions}</p>
+      </div>
     </div>
   );
 };

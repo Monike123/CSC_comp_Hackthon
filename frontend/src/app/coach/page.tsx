@@ -1,21 +1,30 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { Suspense, useState, useRef, useCallback, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Webcam } from "@/components/Webcam";
 import { SkeletonOverlay } from "@/components/SkeletonOverlay";
 import { FeedbackPanel } from "@/components/FeedbackPanel";
 import { ExerciseSelector } from "@/components/ExerciseSelector";
 import { SessionControls } from "@/components/SessionControls";
 import { EXERCISES } from "@/lib/exercises";
-import { analyzeFrame, createSession } from "@/lib/api";
+import { analyzeFrame } from "@/lib/api";
+import { getActiveIdentity } from "@/lib/supabase";
 import { AlertCircle, Wifi, WifiOff } from "lucide-react";
 
-export default function CoachPage() {
-  const [selectedExercise, setSelectedExercise] = useState<string>("squat");
+const BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8000").replace(/\/$/, "");
+
+function CoachPageInner() {
+  const searchParams = useSearchParams();
+  const exerciseParam = searchParams.get("exercise");
+  const taskIdParam = searchParams.get("task_id");
+
+  const initialExercise = exerciseParam && EXERCISES[exerciseParam] ? exerciseParam : "squat";
+  const [selectedExercise, setSelectedExercise] = useState<string>(initialExercise);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [taskId, setTaskId] = useState<string | null>(taskIdParam);
 
-  // Analysis State
   const [keypoints, setKeypoints] = useState<any[]>([]);
   const [imageShape, setImageShape] = useState<[number, number]>([480, 640]);
   const [currentScore, setCurrentScore] = useState<number>(0);
@@ -25,17 +34,66 @@ export default function CoachPage() {
   const [repCount, setRepCount] = useState<number>(0);
   const [recentRepScores, setRecentRepScores] = useState<number[]>([]);
   const [backendOnline, setBackendOnline] = useState<boolean>(true);
+  const [phase, setPhase] = useState<string | null>(null);
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(false);
 
-  // In-flight request lock & RepCounter state ref
   const inFlightRef = useRef<boolean>(false);
   const repStateRef = useRef<any>(null);
+  const lastSpokenRef = useRef<string>("");
 
   const currentExerciseConfig = EXERCISES[selectedExercise] || EXERCISES.squat;
 
-  // Start Session handler
+  useEffect(() => {
+    if (exerciseParam && EXERCISES[exerciseParam]) {
+      setSelectedExercise(exerciseParam);
+    }
+  }, [exerciseParam]);
+
+  useEffect(() => {
+    setTaskId(taskIdParam);
+  }, [taskIdParam]);
+
+  useEffect(() => {
+    if (!voiceEnabled || !isStreaming || !feedback) return;
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (feedback === lastSpokenRef.current) return;
+    // Avoid spamming: only speak warnings/critical or rep completion cues
+    const shouldSpeak = feedbackSeverity !== "good" || /rep|completed|great|excellent/i.test(feedback);
+    if (!shouldSpeak) return;
+    lastSpokenRef.current = feedback;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(feedback);
+    utter.rate = 1;
+    utter.pitch = 1;
+    utter.volume = 0.9;
+    window.speechSynthesis.speak(utter);
+  }, [feedback, feedbackSeverity, voiceEnabled, isStreaming]);
+
+  const createSessionDirect = async (exerciseName: string) => {
+    const identity = await getActiveIdentity();
+    const payload: any = { exercise_name: exerciseName, user_id: identity.userId };
+    if (taskId) payload.plan_task_id = taskId;
+    const res = await fetch(`${BACKEND_URL}/api/v1/sessions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`Create session failed: ${res.status}`);
+    const data = await res.json();
+    return data.session_id as string;
+  };
+
+  const endSessionDirect = async (id: string) => {
+    try {
+      await fetch(`${BACKEND_URL}/api/v1/sessions/${id}/end`, { method: "POST" });
+    } catch (e) {
+      console.warn("End session failed:", e);
+    }
+  };
+
   const handleStartSession = async () => {
     try {
-      const newSessionId = await createSession(selectedExercise);
+      const newSessionId = await createSessionDirect(selectedExercise);
       setSessionId(newSessionId);
     } catch (e) {
       console.warn("Using offline fallback session UUID:", e);
@@ -44,44 +102,49 @@ export default function CoachPage() {
     setRepCount(0);
     setRecentRepScores([]);
     repStateRef.current = null;
+    setPhase(null);
+    lastSpokenRef.current = "";
     setIsStreaming(true);
   };
 
-  // Stop Session handler
-  const handleStopSession = () => {
+  const handleStopSession = async () => {
     setIsStreaming(false);
+    if (sessionId && !sessionId.startsWith("offline-")) {
+      await endSessionDirect(sessionId);
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
   };
 
-  // Frame processing callback
   const handleFrame = useCallback(
     async (base64Image: string) => {
-      // In-flight lock: drop frame if backend inference is still running
       if (inFlightRef.current) return;
       inFlightRef.current = true;
 
       try {
-        const result = await analyzeFrame({
+        const result: any = await analyzeFrame({
           image: base64Image,
           exercise_type: selectedExercise,
           session_id: sessionId || undefined,
+          plan_task_id: taskId || undefined,
           rep_counter_state: repStateRef.current,
         });
 
         setBackendOnline(true);
         setKeypoints(result.keypoints || []);
         setImageShape(result.image_shape || [480, 640]);
-        setCurrentScore(result.score);
-        setPrimaryAngle(result.primary_angle);
-        setFeedback(result.feedback);
-        setFeedbackSeverity(result.feedback_severity);
-        setRepCount(result.rep_count);
+        setCurrentScore(result.score ?? 0);
+        setPrimaryAngle(result.primary_angle ?? null);
+        setFeedback(result.feedback || "No feedback");
+        setFeedbackSeverity(result.feedback_severity || "warning");
+        setRepCount(result.rep_count ?? 0);
+        setPhase(result.phase || result?.rep_counter_state?.phase || result?.rep_counter_state?.state || null);
 
-        // Update persistent rep counter state
         repStateRef.current = result.rep_counter_state;
 
-        // If a rep was completed on this frame, record its score
-        if (result.rep_completed && result.rep_score !== null) {
-          setRecentRepScores((prev) => [...prev, result.rep_score!]);
+        if (result.rep_completed && result.rep_score !== null && result.rep_score !== undefined) {
+          setRecentRepScores((prev) => [...prev, result.rep_score]);
         }
       } catch (err) {
         console.warn("Inference error:", err);
@@ -90,12 +153,11 @@ export default function CoachPage() {
         inFlightRef.current = false;
       }
     },
-    [selectedExercise, sessionId]
+    [selectedExercise, sessionId, taskId]
   );
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-      {/* Exercise Selector Header */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <div>
@@ -122,14 +184,13 @@ export default function CoachPage() {
             setRepCount(0);
             setRecentRepScores([]);
             repStateRef.current = null;
+            setPhase(null);
           }}
           disabled={isStreaming}
         />
       </div>
 
-      {/* Main Vision Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Video Feed with Skeleton Overlay (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
           <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-slate-800">
             <Webcam onFrame={handleFrame} isStreaming={isStreaming} />
@@ -147,10 +208,12 @@ export default function CoachPage() {
             onStartSession={handleStartSession}
             onStopSession={handleStopSession}
             exerciseName={currentExerciseConfig.name}
+            phase={phase}
+            voiceEnabled={voiceEnabled}
+            onToggleVoice={() => setVoiceEnabled((v) => !v)}
           />
         </div>
 
-        {/* Right: Metrics & Feedback Panel (5 cols) */}
         <div className="lg:col-span-5 flex flex-col gap-4">
           <FeedbackPanel
             score={currentScore}
@@ -160,9 +223,9 @@ export default function CoachPage() {
             primaryAngle={primaryAngle}
             targetAngleName={currentExerciseConfig.targetAngleName}
             recentRepScores={recentRepScores}
+            phase={phase}
           />
 
-          {/* Clinical Instructions Card */}
           <div className="bg-slate-900/80 rounded-2xl p-5 border border-slate-800">
             <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-indigo-400" />
@@ -182,5 +245,13 @@ export default function CoachPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CoachPage() {
+  return (
+    <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-10 text-slate-400">Loading coach...</div>}>
+      <CoachPageInner />
+    </Suspense>
   );
 }

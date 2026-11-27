@@ -1,39 +1,59 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { supabase, DbSession } from "@/lib/supabase";
-import { History, Calendar, Award, Activity, ArrowRight, RefreshCw } from "lucide-react";
 import Link from "next/link";
+import { RefreshCw, ChevronDown, ChevronUp } from "lucide-react";
+import { DbSession, DbExerciseRecord, getActiveIdentity } from "@/lib/supabase";
+import { getRecentSessions, getSessionDetail } from "@/lib/api";
+import { EXERCISES } from "@/lib/exercises";
+
+type SessionDetail = DbSession & {
+  records?: DbExerciseRecord[];
+  status?: string;
+  ended_at?: string | null;
+};
 
 export default function ProgressPage() {
   const [sessions, setSessions] = useState<DbSession[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [detailsById, setDetailsById] = useState<Record<string, SessionDetail>>({});
+  const [detailLoadingId, setDetailLoadingId] = useState<string | null>(null);
 
   const fetchSessions = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const { data, error: dbError } = await supabase
-        .from("sessions")
-        .select("*")
-        .order("started_at", { ascending: false })
-        .limit(20);
-
-      if (dbError) throw dbError;
-      setSessions(data || []);
-    } catch (err: any) {
-      console.warn("Supabase fetch failed, attempting API fallback:", err);
-      // Attempt backend fallback
-      try {
-        const res = await fetch("http://localhost:8000/api/v1/sessions");
-        const json = await res.json();
-        setSessions(json.sessions || []);
-      } catch (apiErr) {
-        setError("Unable to load session history. Check network or database connection.");
-      }
+      const id = await getActiveIdentity();
+      const rows = await getRecentSessions(25, id.userId);
+      setSessions(rows);
+    } catch {
+      setError("Unable to load session history. Check connection to backend API.");
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const toggleDetails = async (sessionId: string) => {
+    if (expandedId === sessionId) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(sessionId);
+    if (detailsById[sessionId]?.records) return;
+
+    setDetailLoadingId(sessionId);
+    try {
+      const detail = await getSessionDetail(sessionId);
+      setDetailsById((prev) => ({ ...prev, [sessionId]: detail }));
+    } catch {
+      const fallback = sessions.find((s) => s.id === sessionId);
+      if (fallback) {
+        setDetailsById((prev) => ({ ...prev, [sessionId]: { ...fallback, records: [] } }));
+      }
+    } finally {
+      setDetailLoadingId(null);
     }
   };
 
@@ -42,50 +62,53 @@ export default function ProgressPage() {
   }, []);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex items-center justify-between mb-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
-            <History className="w-7 h-7 text-indigo-400" />
-            Rehabilitation Progress
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">
+            Session history &amp; rep log
           </h1>
-          <p className="text-sm text-slate-400 mt-1">Review completed therapy reps, scores, and kinematic history</p>
+          <p className="text-sm text-[var(--text-secondary)] mt-1">
+            Review completed repetitions, joint angle ROM bounds, and compensation flags per session.
+          </p>
         </div>
 
         <button
+          type="button"
           onClick={fetchSessions}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-4 min-h-[44px] surface-card hover:bg-[var(--bg-elevated)] text-[var(--text-primary)] rounded-lg text-xs font-semibold transition-colors cursor-pointer shrink-0"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} /> Refresh
+          <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
+          <span>Refresh log</span>
         </button>
       </div>
 
       {isLoading && (
-        <div className="flex flex-col items-center justify-center p-16 text-slate-400">
-          <RefreshCw className="w-8 h-8 animate-spin text-indigo-400 mb-3" />
-          <p className="text-sm">Loading sessions from Supabase...</p>
+        <div className="surface-card rounded-xl p-12 text-center text-sm text-[var(--text-muted)]">
+          Loading recorded sessions...
         </div>
       )}
 
       {error && (
-        <div className="p-6 bg-rose-500/10 border border-rose-500/20 text-rose-300 rounded-2xl text-sm">
+        <div className="rounded-xl bg-[oklch(0.65_0.21_20_/_0.14)] border border-[oklch(0.65_0.21_20_/_0.45)] p-5 text-sm text-[oklch(0.86_0.12_20)]">
           {error}
         </div>
       )}
 
       {!isLoading && sessions.length === 0 && !error && (
-        <div className="flex flex-col items-center justify-center p-16 bg-slate-900/40 rounded-2xl border border-slate-800 text-center">
-          <Activity className="w-12 h-12 text-slate-600 mb-3" />
-          <h3 className="text-lg font-bold text-white mb-1">No recorded sessions yet</h3>
-          <p className="text-sm text-slate-400 max-w-sm mb-6">
-            Complete your first coached exercise repetition in the Live Coach room to see your biomechanical history.
+        <div className="surface-card rounded-xl p-12 text-center space-y-4">
+          <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+            No recorded sessions yet
+          </h2>
+          <p className="text-sm text-[var(--text-muted)] max-w-md mx-auto">
+            Complete your first coached repetition in Live coach to populate your clinical log.
           </p>
           <Link
             href="/coach"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-sm transition-all"
+            className="inline-flex items-center justify-center px-5 min-h-[44px] bg-[var(--accent-primary)] text-[oklch(0.14_0.02_165)] font-bold rounded-lg text-xs"
           >
-            Start Coached Session <ArrowRight className="w-4 h-4" />
+            Open live coach
           </Link>
         </div>
       )}
@@ -93,52 +116,81 @@ export default function ProgressPage() {
       {!isLoading && sessions.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {sessions.map((sess) => {
-            const dateStr = new Date(sess.started_at).toLocaleDateString(undefined, {
+            const dateStr = new Date(sess.started_at).toLocaleString(undefined, {
               month: "short",
               day: "numeric",
               hour: "2-digit",
               minute: "2-digit",
             });
+            const expanded = expandedId === sess.id;
+            const detail = detailsById[sess.id];
+            const records = detail?.records || [];
+            const exTitle = EXERCISES[sess.exercise_name]?.name || sess.exercise_name;
 
             return (
-              <div
-                key={sess.id}
-                className="flex flex-col bg-slate-900/80 rounded-2xl p-5 border border-slate-800 hover:border-slate-700 transition-colors shadow-lg"
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
-                    {sess.exercise_name}
-                  </span>
-                  <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span>{dateStr}</span>
+              <div key={sess.id} className="surface-card rounded-xl p-5 flex flex-col gap-4">
+                <div className="flex items-baseline justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
+                  <span className="font-display text-sm font-bold text-[var(--text-primary)]">{exTitle}</span>
+                  <span className="font-telemetry text-[11px] text-[var(--text-muted)]">{dateStr}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="elevated-card rounded-lg p-3">
+                    <p className="text-xs text-[var(--text-muted)]">Reps</p>
+                    <p className="font-telemetry text-2xl font-bold text-[var(--text-primary)] mt-0.5">
+                      {sess.total_reps}
+                    </p>
+                  </div>
+                  <div className="elevated-card rounded-lg p-3">
+                    <p className="text-xs text-[var(--text-muted)]">Avg score</p>
+                    <p className="font-telemetry text-2xl font-bold text-[var(--accent-primary)] mt-0.5">
+                      {sess.average_score > 0 ? `${Math.round(sess.average_score)}%` : "--"}
+                    </p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 my-3">
-                  <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-                      <Award className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Total Reps</span>
-                    </div>
-                    <span className="text-2xl font-extrabold text-white">{sess.total_reps}</span>
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => toggleDetails(sess.id)}
+                  className="min-h-[44px] px-3.5 rounded-lg elevated-card text-xs font-semibold text-[var(--text-secondary)] hover:text-white flex items-center justify-between cursor-pointer"
+                >
+                  <span>{expanded ? "Hide rep details" : "Inspect rep telemetry"}</span>
+                  {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
 
-                  <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-                      <Activity className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Avg Score</span>
-                    </div>
-                    <span className="text-2xl font-extrabold text-white">
-                      {sess.average_score > 0 ? Math.round(sess.average_score) : "--"}
-                    </span>
+                {expanded && (
+                  <div className="elevated-card rounded-lg p-3 space-y-2 max-h-60 overflow-y-auto">
+                    {detailLoadingId === sess.id ? (
+                      <p className="text-xs text-[var(--text-muted)]">Loading repetitions...</p>
+                    ) : records.length === 0 ? (
+                      <p className="text-xs text-[var(--text-muted)]">No completed reps stored for this session.</p>
+                    ) : (
+                      records.map((r, idx) => (
+                        <div key={r.id || `${sess.id}-${idx}`} className="surface-card rounded-md p-2.5 text-xs space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-[var(--text-primary)]">Rep {r.rep_number}</span>
+                            <span className="font-telemetry font-bold text-[var(--accent-primary)]">
+                              {Math.round(r.score)}%
+                            </span>
+                          </div>
+                          {(r.min_angle != null || r.max_angle != null) && (
+                            <p className="font-telemetry text-[11px] text-[var(--text-muted)]">
+                              ROM: {r.min_angle ?? "--"}° to {r.max_angle ?? "--"}°
+                            </p>
+                          )}
+                          {r.feedback_summary && (
+                            <p className="text-[11px] text-[var(--text-secondary)]">{r.feedback_summary}</p>
+                          )}
+                          {r.compensation_flags && r.compensation_flags.length > 0 && (
+                            <p className="text-[11px] text-[var(--accent-amber)]">
+                              Flags: {r.compensation_flags.join(", ")}
+                            </p>
+                          )}
+                        </div>
+                      ))
+                    )}
                   </div>
-                </div>
-
-                <div className="mt-auto pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
-                  <span className="truncate max-w-[150px]">ID: {sess.id.slice(0, 8)}...</span>
-                  <span className="text-emerald-400 font-medium">Completed</span>
-                </div>
+                )}
               </div>
             );
           })}

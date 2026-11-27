@@ -3,25 +3,75 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: oklch(0.145 0.014 238);
+  --bg-surface: oklch(0.185 0.016 238);
+  --bg-elevated: oklch(0.225 0.018 238);
+  --border-hairline: oklch(0.32 0.018 238 / 0.55);
+  --text-primary: oklch(0.96 0.008 238);
+  --text-secondary: oklch(0.76 0.015 238);
+  --text-muted: oklch(0.62 0.015 238);
+  --accent-primary: oklch(0.74 0.16 165);
+  --accent-primary-dim: oklch(0.74 0.16 165 / 0.14);
+  --accent-amber: oklch(0.79 0.15 80);
+  --accent-crimson: oklch(0.65 0.21 20);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+.font-display {
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-telemetry {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+.elevated-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+@keyframes form-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-shake {
+  animation: form-shake 0.36s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
   }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-step-enter {
+  animation: step-enter 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }

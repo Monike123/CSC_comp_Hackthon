@@ -59,6 +59,13 @@
 4. **Frontend Web App:** Built Next.js 14 App Router application with HTML5 Canvas skeleton overlay, in-flight frame locking at 5 FPS, circular SVG score gauge, exercise selector, and real-time rehabilitation progress history.
 5. **Deployment:** Pushed to GitHub and deployed production app to Vercel.
 
+## Phase 7: Dedicated Schema, 10 Clinical Modules, Legal Auth & UI/UX Overhaul (27 Nov 2026)
+- [x] Isolated dedicated Supabase PostgreSQL schema `rehabcoach` (`rehabcoach.{exercises,rehab_patients,rehab_plans,plan_tasks,sessions,exercise_records}`) inside `lavmyxgvjxiohidmzcrl` with RLS & role grants
+- [x] Expanded backend & frontend to all 10 modules (5 Core + 5 Clinical Beta) with OKC/CKC and compensation detection
+- [x] Replaced SMTP confirmation with PBKDF2-SHA256 `/api/v1/auth/{signup,login,onboarding}` enforcing 18+ age verification + `/legal/{privacy,terms,consent}`
+- [x] Implemented 3-step `/onboarding` walkthrough and `/dashboard` per-exercise & per-session SOAP telemetry analytics
+- [x] Redesigned global UI in `oklch()` following `AI UI_UX & Frontend Design Master Prompt.md` anti-slop rules; verified 6/6 backend tests & 14/14 Next.js production routes build clean
+
 ### Security Verification
 - [x] Zero secrets in `frontend/`
 - [x] `.env` and `.env.local` excluded from git

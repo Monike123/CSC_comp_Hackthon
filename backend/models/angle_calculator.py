@@ -1,30 +1,22 @@
-"""3-point joint angle calculation with clamped arccos and clinical exercise extractors."""
+"""3-point joint angle calculation with clamped arccos and 10 clinical exercise extractors."""
 import numpy as np
-from typing import Dict, Any, Tuple, Optional
+from typing import Dict, Any, Tuple, Optional, List
+
 
 def calculate_3point_angle(
     a: Tuple[float, float],
     b: Tuple[float, float],
     c: Tuple[float, float]
 ) -> float:
-    """
-    Calculate 2D joint angle at vertex b formed by points a-b-c.
-    Returns angle in degrees [0, 180]. Clamped to avoid floating-point NaN.
-    """
+    """Calculate 2D joint angle at vertex b formed by a-b-c in degrees [0, 180]."""
     va = np.array([a[0] - b[0], a[1] - b[1]], dtype=np.float64)
     vc = np.array([c[0] - b[0], c[1] - b[1]], dtype=np.float64)
-
     norm_va = np.linalg.norm(va)
     norm_vc = np.linalg.norm(vc)
-
     if norm_va < 1e-6 or norm_vc < 1e-6:
         return 0.0
-
     cosine = np.dot(va, vc) / (norm_va * norm_vc)
-    # Numerical clamp prevents arccos failure on exact 1.0000000002
-    cosine_clamped = np.clip(cosine, -1.0, 1.0)
-    angle_rad = np.arccos(cosine_clamped)
-    return float(np.degrees(angle_rad))
+    return float(np.degrees(np.arccos(np.clip(cosine, -1.0, 1.0))))
 
 
 def extract_exercise_angles(
@@ -32,146 +24,161 @@ def extract_exercise_angles(
     keypoints_by_id: Dict[int, Dict[str, Any]],
     min_conf: float = 0.4
 ) -> Dict[str, Any]:
-    """
-    Extract primary and secondary clinical angles for supported exercises.
-    COCO Keypoint Map:
-      5: left_shoulder,  6: right_shoulder
-      7: left_elbow,     8: right_elbow
-      9: left_wrist,    10: right_wrist
-     11: left_hip,      12: right_hip
-     13: left_knee,     14: right_knee
-     15: left_ankle,    16: right_ankle
-    """
+    """Extract primary angle, secondary angle, and compensation flags across all 10 modules."""
     def get_pt(idx: int) -> Optional[Tuple[float, float, float]]:
         k = keypoints_by_id.get(idx)
         if k is None or k["conf"] < min_conf:
             return None
         return (k["x"], k["y"], k["conf"])
 
+    def joint_angle(i1: int, i2: int, i3: int) -> Optional[float]:
+        p1, p2, p3 = get_pt(i1), get_pt(i2), get_pt(i3)
+        if not (p1 and p2 and p3):
+            return None
+        return calculate_3point_angle((p1[0], p1[1]), (p2[0], p2[1]), (p3[0], p3[1]))
+
     angles: Dict[str, Any] = {
         "primary_angle": None,
         "secondary_angle": None,
         "angles_detail": {},
-        "valid": False
+        "compensations": [],
+        "valid": False,
     }
+    compensations: List[str] = []
 
-    # Exercise 1: Squat (Knee flexion + Hip flexion)
-    if exercise_type == "squat":
-        lh, lk, la = get_pt(11), get_pt(13), get_pt(15)
-        rh, rk, ra = get_pt(12), get_pt(14), get_pt(16)
-        ls, rs = get_pt(5), get_pt(6)
-
-        left_knee = calculate_3point_angle((lh[0], lh[1]), (lk[0], lk[1]), (la[0], la[1])) if (lh and lk and la) else None
-        right_knee = calculate_3point_angle((rh[0], rh[1]), (rk[0], rk[1]), (ra[0], ra[1])) if (rh and rk and ra) else None
-
-        left_hip = calculate_3point_angle((ls[0], ls[1]), (lh[0], lh[1]), (lk[0], lk[1])) if (ls and lh and lk) else None
-        right_hip = calculate_3point_angle((rs[0], rs[1]), (rh[0], rh[1]), (rk[0], rk[1])) if (rs and rh and rk) else None
-
-        # Prefer side with higher confidence or average available
-        valid_knees = [k for k in (left_knee, right_knee) if k is not None]
-        valid_hips = [h for h in (left_hip, right_hip) if h is not None]
+    if exercise_type in ("squat", "knee_extension", "calf_raise", "sit_to_stand"):
+        lk, rk = joint_angle(11, 13, 15), joint_angle(12, 14, 16)
+        lh, rh = joint_angle(5, 11, 13), joint_angle(6, 12, 14)
+        valid_knees = [k for k in (lk, rk) if k is not None]
+        valid_hips = [h for h in (lh, rh) if h is not None]
 
         if valid_knees:
-            primary = float(np.mean(valid_knees))
+            if exercise_type == "knee_extension":
+                # Choose more extended leg
+                primary = float(max(valid_knees))
+            else:
+                primary = float(np.mean(valid_knees))
             secondary = float(np.mean(valid_hips)) if valid_hips else None
-            angles["primary_angle"] = round(primary, 1)
-            angles["secondary_angle"] = round(secondary, 1) if secondary else None
-            angles["angles_detail"] = {
-                "knee": angles["primary_angle"],
-                "hip": angles["secondary_angle"],
-                "left_knee": round(left_knee, 1) if left_knee else None,
-                "right_knee": round(right_knee, 1) if right_knee else None
-            }
-            angles["valid"] = True
+            if lk is not None and rk is not None and abs(lk - rk) > 15.0:
+                compensations.append("bilateral_asymmetry")
+            if secondary is not None and secondary < 65.0 and exercise_type in ("squat", "sit_to_stand"):
+                compensations.append("excessive_trunk_lean")
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "secondary_angle": round(secondary, 1) if secondary is not None else None,
+                "angles_detail": {"knee": round(primary, 1), "hip": round(secondary, 1) if secondary else None},
+                "compensations": compensations,
+                "valid": True,
+            })
 
-    # Exercise 2: Bicep Curl (Elbow flexion)
     elif exercise_type == "bicep_curl":
-        ls, le, lw = get_pt(5), get_pt(7), get_pt(9)
-        rs, re, rw = get_pt(6), get_pt(8), get_pt(10)
+        le, re = joint_angle(5, 7, 9), joint_angle(6, 8, 10)
+        candidates = []
+        if le is not None:
+            p7 = get_pt(7)
+            candidates.append((le, p7[2] if p7 else 0.5, "left"))
+        if re is not None:
+            p8 = get_pt(8)
+            candidates.append((re, p8[2] if p8 else 0.5, "right"))
+        if candidates:
+            candidates.sort(key=lambda x: x[1], reverse=True)
+            primary, _, side = candidates[0]
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "angles_detail": {"elbow": round(primary, 1), "active_side": side},
+                "compensations": compensations,
+                "valid": True,
+            })
 
-        left_elbow = calculate_3point_angle((ls[0], ls[1]), (le[0], le[1]), (lw[0], lw[1])) if (ls and le and lw) else None
-        right_elbow = calculate_3point_angle((rs[0], rs[1]), (re[0], re[1]), (rw[0], rw[1])) if (rs and re and rw) else None
-
-        # Choose the active arm (the one with lower angle / curled arm or higher visibility)
-        valid_elbows = []
-        if left_elbow is not None:
-            valid_elbows.append((left_elbow, le[2] if le else 0, "left"))
-        if right_elbow is not None:
-            valid_elbows.append((right_elbow, re[2] if re else 0, "right"))
-
-        if valid_elbows:
-            # Pick arm with highest joint confidence
-            valid_elbows.sort(key=lambda x: x[1], reverse=True)
-            active_angle, _, side = valid_elbows[0]
-            angles["primary_angle"] = round(active_angle, 1)
-            angles["angles_detail"] = {
-                "elbow": angles["primary_angle"],
-                "active_side": side,
-                "left_elbow": round(left_elbow, 1) if left_elbow else None,
-                "right_elbow": round(right_elbow, 1) if right_elbow else None
-            }
-            angles["valid"] = True
-
-    # Exercise 3: Shoulder Press (Shoulder elevation + Elbow extension)
     elif exercise_type == "shoulder_press":
-        lh, ls, le, lw = get_pt(11), get_pt(5), get_pt(7), get_pt(9)
-        rh, rs, re, rw = get_pt(12), get_pt(6), get_pt(8), get_pt(10)
+        l_sh, r_sh = joint_angle(11, 5, 7), joint_angle(12, 6, 8)
+        l_el, r_el = joint_angle(5, 7, 9), joint_angle(6, 8, 10)
+        v_sh = [s for s in (l_sh, r_sh) if s is not None]
+        v_el = [e for e in (l_el, r_el) if e is not None]
+        if v_sh:
+            if l_sh is not None and r_sh is not None and abs(l_sh - r_sh) > 15.0:
+                compensations.append("shoulder_asymmetry")
+            primary = float(np.mean(v_sh))
+            secondary = float(np.mean(v_el)) if v_el else None
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "secondary_angle": round(secondary, 1) if secondary is not None else None,
+                "angles_detail": {"shoulder_elevation": round(primary, 1), "elbow": round(secondary, 1) if secondary else None},
+                "compensations": compensations,
+                "valid": True,
+            })
 
-        l_sh = calculate_3point_angle((lh[0], lh[1]), (ls[0], ls[1]), (le[0], le[1])) if (lh and ls and le) else None
-        r_sh = calculate_3point_angle((rh[0], rh[1]), (rs[0], rs[1]), (re[0], re[1])) if (rh and rs and re) else None
-        l_el = calculate_3point_angle((ls[0], ls[1]), (le[0], le[1]), (lw[0], lw[1])) if (ls and le and lw) else None
-        r_el = calculate_3point_angle((rs[0], rs[1]), (re[0], re[1]), (rw[0], rw[1])) if (rs and re and rw) else None
-
-        valid_sh = [s for s in (l_sh, r_sh) if s is not None]
-        valid_el = [e for e in (l_el, r_el) if e is not None]
-
-        if valid_sh:
-            angles["primary_angle"] = round(float(np.mean(valid_sh)), 1)
-            angles["secondary_angle"] = round(float(np.mean(valid_el)), 1) if valid_el else None
-            angles["angles_detail"] = {
-                "shoulder_elevation": angles["primary_angle"],
-                "elbow": angles["secondary_angle"]
-            }
-            angles["valid"] = True
-
-    # Exercise 4: Lateral Raise (Arm abduction from hip)
     elif exercise_type == "lateral_raise":
-        lh, ls, le = get_pt(11), get_pt(5), get_pt(7)
-        rh, rs, re = get_pt(12), get_pt(6), get_pt(8)
+        l_abd, r_abd = joint_angle(11, 5, 7), joint_angle(12, 6, 8)
+        v_abd = [a for a in (l_abd, r_abd) if a is not None]
+        if v_abd:
+            if l_abd is not None and r_abd is not None and abs(l_abd - r_abd) > 15.0:
+                compensations.append("shoulder_shrug_asymmetry")
+            primary = float(np.mean(v_abd))
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "angles_detail": {"arm_abduction": round(primary, 1)},
+                "compensations": compensations,
+                "valid": True,
+            })
 
-        l_abd = calculate_3point_angle((lh[0], lh[1]), (ls[0], ls[1]), (le[0], le[1])) if (lh and ls and le) else None
-        r_abd = calculate_3point_angle((rh[0], rh[1]), (rs[0], rs[1]), (re[0], re[1])) if (rh and rs and re) else None
-
-        valid_abd = [a for a in (l_abd, r_abd) if a is not None]
-        if valid_abd:
-            angles["primary_angle"] = round(float(np.mean(valid_abd)), 1)
-            angles["angles_detail"] = {
-                "arm_abduction": angles["primary_angle"],
-                "left_arm": round(l_abd, 1) if l_abd else None,
-                "right_arm": round(r_abd, 1) if r_abd else None
-            }
-            angles["valid"] = True
-
-    # Exercise 5: Forward Lunge (Front knee & back knee)
     elif exercise_type == "lunge":
-        lh, lk, la = get_pt(11), get_pt(13), get_pt(15)
-        rh, rk, ra = get_pt(12), get_pt(14), get_pt(16)
+        lk, rk = joint_angle(11, 13, 15), joint_angle(12, 14, 16)
+        if lk is not None and rk is not None:
+            front_k, back_k = min(lk, rk), max(lk, rk)
+            angles.update({
+                "primary_angle": round(front_k, 1),
+                "secondary_angle": round(back_k, 1),
+                "angles_detail": {"front_knee": round(front_k, 1), "back_knee": round(back_k, 1)},
+                "compensations": compensations,
+                "valid": True,
+            })
+        elif lk is not None or rk is not None:
+            k = lk if lk is not None else rk
+            angles.update({"primary_angle": round(k, 1), "angles_detail": {"knee": round(k, 1)}, "valid": True})
 
-        left_knee = calculate_3point_angle((lh[0], lh[1]), (lk[0], lk[1]), (la[0], la[1])) if (lh and lk and la) else None
-        right_knee = calculate_3point_angle((rh[0], rh[1]), (rk[0], rk[1]), (ra[0], ra[1])) if (rh and rk and ra) else None
+    elif exercise_type == "hip_abduction":
+        # Angle between contralateral hip -> stance hip -> lifted ankle relative to vertical midline
+        lh_pt, rh_pt = get_pt(11), get_pt(12)
+        la_pt, ra_pt = get_pt(15), get_pt(16)
+        abductions: List[float] = []
+        if lh_pt and rh_pt and la_pt:
+            ang_l = calculate_3point_angle((lh_pt[0], lh_pt[1] + 100.0), (lh_pt[0], lh_pt[1]), (la_pt[0], la_pt[1]))
+            abductions.append(ang_l)
+        if lh_pt and rh_pt and ra_pt:
+            ang_r = calculate_3point_angle((rh_pt[0], rh_pt[1] + 100.0), (rh_pt[0], rh_pt[1]), (ra_pt[0], ra_pt[1]))
+            abductions.append(ang_r)
+        lh_trunk, rh_trunk = joint_angle(5, 11, 13), joint_angle(6, 12, 14)
+        v_tr = [t for t in (lh_trunk, rh_trunk) if t is not None]
+        if abductions:
+            primary = float(max(abductions))
+            secondary = float(np.mean(v_tr)) if v_tr else None
+            if secondary is not None and secondary < 160.0:
+                compensations.append("trendelenburg_trunk_lean")
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "secondary_angle": round(secondary, 1) if secondary is not None else None,
+                "angles_detail": {"hip_abduction": round(primary, 1), "trunk_tilt": round(secondary, 1) if secondary else None},
+                "compensations": compensations,
+                "valid": True,
+            })
 
-        if left_knee is not None and right_knee is not None:
-            # In a lunge, deeper knee is front knee
-            front_k = min(left_knee, right_knee)
-            back_k = max(left_knee, right_knee)
-            angles["primary_angle"] = round(front_k, 1)
-            angles["secondary_angle"] = round(back_k, 1)
-            angles["angles_detail"] = {"front_knee": angles["primary_angle"], "back_knee": angles["secondary_angle"]}
-            angles["valid"] = True
-        elif left_knee is not None or right_knee is not None:
-            k = left_knee if left_knee is not None else right_knee
-            angles["primary_angle"] = round(k, 1)
-            angles["angles_detail"] = {"knee": angles["primary_angle"]}
-            angles["valid"] = True
+    elif exercise_type == "trunk_flexion":
+        lh, rh = joint_angle(5, 11, 13), joint_angle(6, 12, 14)
+        lk, rk = joint_angle(11, 13, 15), joint_angle(12, 14, 16)
+        v_h = [h for h in (lh, rh) if h is not None]
+        v_k = [k for k in (lk, rk) if k is not None]
+        if v_h:
+            primary = float(np.mean(v_h))
+            secondary = float(np.mean(v_k)) if v_k else None
+            if primary < 85.0:
+                compensations.append("excessive_lumbar_flexion")
+            angles.update({
+                "primary_angle": round(primary, 1),
+                "secondary_angle": round(secondary, 1) if secondary is not None else None,
+                "angles_detail": {"hip_hinge": round(primary, 1), "knee": round(secondary, 1) if secondary else None},
+                "compensations": compensations,
+                "valid": True,
+            })
 
     return angles

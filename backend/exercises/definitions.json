@@ -1,6 +1,11 @@
 {
   "squat": {
     "name": "Bodyweight Squat",
+    "tier": "core",
+    "kinetic_chain": "CKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "135 deg flexion",
+    "precautions": "Stop if sharp anterior knee pain or NPRS > 5/10.",
     "primary_angle": "knee",
     "secondary_angle": "hip",
     "target_joints": {
@@ -8,38 +13,40 @@
       "hip": { "points": ["shoulder", "hip", "knee"], "target_rom": [80, 110], "min_rom": 60, "max_rom": 130 }
     },
     "keypoints_required": [11, 12, 13, 14, 15, 16],
-    "rep_thresholds": {
-      "start_angle": 160.0,
-      "peak_inflection": 105.0,
-      "end_angle": 155.0
-    },
+    "rep_thresholds": { "start_angle": 160.0, "peak_inflection": 105.0, "end_angle": 155.0 },
     "feedback_cues": {
-      "shallow": "Bend knees deeper — aim for 90 degrees.",
-      "too_deep": "Knees bending past 110 degrees — protect your joints.",
-      "torso_lean": "Chest up — keep your torso more upright."
+      "shallow": "Bend knees deeper toward 90 degrees while pushing hips back.",
+      "too_deep": "Avoid collapsing below parallel; control depth smoothly.",
+      "torso_lean": "Keep chest tall and lumbar spine neutral."
     }
   },
   "bicep_curl": {
     "name": "Bicep Curl",
+    "tier": "core",
+    "kinetic_chain": "OKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "150 deg flexion",
+    "precautions": "Pin upper arm to ribs; avoid lumbar swing.",
     "primary_angle": "elbow",
     "secondary_angle": null,
     "target_joints": {
       "elbow": { "points": ["shoulder", "elbow", "wrist"], "target_rom": [40, 60], "min_rom": 30, "max_rom": 75 }
     },
     "keypoints_required": [5, 6, 7, 8, 9, 10],
-    "rep_thresholds": {
-      "start_angle": 150.0,
-      "peak_inflection": 60.0,
-      "end_angle": 140.0
-    },
+    "rep_thresholds": { "start_angle": 150.0, "peak_inflection": 60.0, "end_angle": 140.0 },
     "feedback_cues": {
-      "incomplete_curl": "Squeeze bicep at the top — bring wrist closer to shoulder.",
-      "incomplete_extension": "Lower arm fully to complete extension before next rep.",
-      "elbow_drift": "Keep your upper arm pinned to your side."
+      "incomplete_curl": "Flex elbow higher to complete full bicep contraction.",
+      "incomplete_extension": "Lower forearm smoothly to near-full extension before next rep.",
+      "elbow_drift": "Stabilize your upper arm beside your torso."
     }
   },
   "shoulder_press": {
     "name": "Overhead Shoulder Press",
+    "tier": "core",
+    "kinetic_chain": "OKC",
+    "cardinal_plane": "Frontal/Scaption",
+    "aaos_norm": "180 deg elevation",
+    "precautions": "Avoid shoulder shrug or painful impingement arc (60-120 deg).",
     "primary_angle": "shoulder_elevation",
     "secondary_angle": "elbow",
     "target_joints": {
@@ -47,38 +54,40 @@
       "elbow": { "points": ["shoulder", "elbow", "wrist"], "target_rom": [160, 180], "min_rom": 140, "max_rom": 180 }
     },
     "keypoints_required": [5, 6, 7, 8, 9, 10, 11, 12],
-    "rep_thresholds": {
-      "start_angle": 90.0,
-      "peak_inflection": 160.0,
-      "end_angle": 100.0
-    },
+    "rep_thresholds": { "start_angle": 90.0, "peak_inflection": 160.0, "end_angle": 100.0 },
     "feedback_cues": {
-      "incomplete_overhead": "Press all the way up — lock out arms smoothly.",
-      "low_descent": "Bring elbows down to shoulder level between reps.",
-      "asymmetry": "Push both arms up evenly."
+      "incomplete_overhead": "Press fully overhead without arching your lower back.",
+      "low_descent": "Return elbows smoothly to shoulder height.",
+      "asymmetry": "Drive both arms upward evenly."
     }
   },
   "lateral_raise": {
     "name": "Lateral Arm Raise",
+    "tier": "core",
+    "kinetic_chain": "OKC",
+    "cardinal_plane": "Frontal",
+    "aaos_norm": "180 deg abduction",
+    "precautions": "Stop at shoulder height (90 deg) in scaption plane if impingement suspected.",
     "primary_angle": "arm_abduction",
     "secondary_angle": null,
     "target_joints": {
       "arm_abduction": { "points": ["hip", "shoulder", "elbow"], "target_rom": [80, 95], "min_rom": 65, "max_rom": 110 }
     },
     "keypoints_required": [5, 6, 7, 8, 11, 12],
-    "rep_thresholds": {
-      "start_angle": 25.0,
-      "peak_inflection": 80.0,
-      "end_angle": 35.0
-    },
+    "rep_thresholds": { "start_angle": 25.0, "peak_inflection": 80.0, "end_angle": 35.0 },
     "feedback_cues": {
-      "too_low": "Raise arms up to parallel with shoulders.",
-      "too_high": "Arms raised above shoulder level — lower slightly.",
-      "jerking": "Control the descent — don't swing your arms."
+      "too_low": "Elevate arms to shoulder plane (~90 degrees).",
+      "too_high": "Avoid hiking shoulders above 95 degrees.",
+      "jerking": "Control eccentric lowering for 3 seconds."
     }
   },
   "lunge": {
     "name": "Forward Lunge",
+    "tier": "core",
+    "kinetic_chain": "CKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "135 deg knee flexion",
+    "precautions": "Keep front knee stacked over ankle; avoid medial valgus collapse.",
     "primary_angle": "front_knee",
     "secondary_angle": "back_knee",
     "target_joints": {
@@ -86,15 +95,111 @@
       "back_knee": { "points": ["hip", "knee", "ankle"], "target_rom": [85, 105], "min_rom": 70, "max_rom": 120 }
     },
     "keypoints_required": [11, 12, 13, 14, 15, 16],
-    "rep_thresholds": {
-      "start_angle": 160.0,
-      "peak_inflection": 95.0,
-      "end_angle": 150.0
-    },
+    "rep_thresholds": { "start_angle": 160.0, "peak_inflection": 95.0, "end_angle": 150.0 },
     "feedback_cues": {
-      "shallow_lunge": "Step deeper — front thigh parallel to floor.",
-      "knee_past_toes": "Keep front knee stacked above ankle, not past toes.",
-      "torso_wobble": "Brace core to keep upper body steady."
+      "shallow_lunge": "Lower hips until front thigh approaches parallel.",
+      "knee_past_toes": "Keep front shin upright and torso vertical.",
+      "torso_wobble": "Brace trunk steadily throughout stance."
+    }
+  },
+  "knee_extension": {
+    "name": "Seated Knee Extension",
+    "tier": "beta",
+    "kinetic_chain": "OKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "0 deg terminal extension (180 deg straight)",
+    "precautions": "ACL graft caution: restrict resisted range if within weeks 0-6 post-op.",
+    "primary_angle": "knee",
+    "secondary_angle": "hip",
+    "target_joints": {
+      "knee": { "points": ["hip", "knee", "ankle"], "target_rom": [165, 180], "min_rom": 155, "max_rom": 180 },
+      "hip": { "points": ["shoulder", "hip", "knee"], "target_rom": [80, 110], "min_rom": 70, "max_rom": 125 }
+    },
+    "keypoints_required": [11, 12, 13, 14, 15, 16],
+    "rep_thresholds": { "start_angle": 95.0, "peak_inflection": 165.0, "end_angle": 105.0 },
+    "feedback_cues": {
+      "incomplete_extension": "Straighten knee completely to eliminate extension lag.",
+      "torso_lean_back": "Stay upright; avoid leaning back to swing the leg."
+    }
+  },
+  "hip_abduction": {
+    "name": "Standing Hip Abduction",
+    "tier": "beta",
+    "kinetic_chain": "OKC",
+    "cardinal_plane": "Frontal",
+    "aaos_norm": "40-45 deg abduction",
+    "precautions": "Direct lateral THA caution (weeks 0-6); avoid trunk side-bend compensation.",
+    "primary_angle": "hip_abduction",
+    "secondary_angle": "trunk_tilt",
+    "target_joints": {
+      "hip_abduction": { "points": ["mid_hip", "hip", "ankle"], "target_rom": [30, 45], "min_rom": 20, "max_rom": 55 },
+      "trunk_tilt": { "points": ["shoulder", "hip", "knee"], "target_rom": [165, 180], "min_rom": 155, "max_rom": 180 }
+    },
+    "keypoints_required": [5, 6, 11, 12, 13, 14, 15, 16],
+    "rep_thresholds": { "start_angle": 12.0, "peak_inflection": 30.0, "end_angle": 15.0 },
+    "feedback_cues": {
+      "shallow_abduction": "Lift leg cleanly outward to 30-45 degrees.",
+      "trendelenburg_lean": "Do not lean trunk sideways; keep pelvis level."
+    }
+  },
+  "calf_raise": {
+    "name": "Standing Calf Raise",
+    "tier": "beta",
+    "kinetic_chain": "CKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "50 deg plantarflexion",
+    "precautions": "Use wall/chair fingertip balance if balance is limited.",
+    "primary_angle": "knee_stability",
+    "secondary_angle": "hip",
+    "target_joints": {
+      "knee_stability": { "points": ["hip", "knee", "ankle"], "target_rom": [165, 180], "min_rom": 155, "max_rom": 180 },
+      "hip": { "points": ["shoulder", "hip", "knee"], "target_rom": [165, 180], "min_rom": 150, "max_rom": 180 }
+    },
+    "keypoints_required": [11, 12, 13, 14, 15, 16],
+    "rep_thresholds": { "start_angle": 168.0, "peak_inflection": 176.0, "end_angle": 170.0 },
+    "feedback_cues": {
+      "knee_bend": "Keep knees softly locked upright rather than squatting.",
+      "lean": "Rise straight vertically through toes."
+    }
+  },
+  "trunk_flexion": {
+    "name": "Controlled Hip Hinge",
+    "tier": "beta",
+    "kinetic_chain": "CKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "80-120 deg thoracolumbar/hip",
+    "precautions": "Post-lumbar fusion No-BLT: hinge only from hips with neutral spine; avoid rounding.",
+    "primary_angle": "hip_hinge",
+    "secondary_angle": "knee",
+    "target_joints": {
+      "hip_hinge": { "points": ["shoulder", "hip", "knee"], "target_rom": [100, 130], "min_rom": 85, "max_rom": 145 },
+      "knee": { "points": ["hip", "knee", "ankle"], "target_rom": [150, 175], "min_rom": 140, "max_rom": 180 }
+    },
+    "keypoints_required": [5, 6, 11, 12, 13, 14],
+    "rep_thresholds": { "start_angle": 165.0, "peak_inflection": 125.0, "end_angle": 160.0 },
+    "feedback_cues": {
+      "shallow_hinge": "Hinge hips further back while maintaining neutral spine.",
+      "excessive_bend": "Avoid over-flexing lumbar spine past safe therapeutic range."
+    }
+  },
+  "sit_to_stand": {
+    "name": "Sit-to-Stand Transfer",
+    "tier": "beta",
+    "kinetic_chain": "CKC",
+    "cardinal_plane": "Sagittal",
+    "aaos_norm": "0-135 deg knee functional arc",
+    "precautions": "Posterior THA: ensure chair height keeps hip angle >= 90 deg at start.",
+    "primary_angle": "knee",
+    "secondary_angle": "hip",
+    "target_joints": {
+      "knee": { "points": ["hip", "knee", "ankle"], "target_rom": [165, 180], "min_rom": 155, "max_rom": 180 },
+      "hip": { "points": ["shoulder", "hip", "knee"], "target_rom": [160, 180], "min_rom": 145, "max_rom": 180 }
+    },
+    "keypoints_required": [5, 6, 11, 12, 13, 14, 15, 16],
+    "rep_thresholds": { "start_angle": 100.0, "peak_inflection": 165.0, "end_angle": 105.0 },
+    "feedback_cues": {
+      "incomplete_stand": "Stand all the way upright through hips and knees.",
+      "knee_collapse": "Keep knees aligned evenly as you rise."
     }
   }
 }
